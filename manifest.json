@@ -1,0 +1,16 @@
+{
+  "name": "CamChat LIVE VIP",
+  "short_name": "CamChat LIVE",
+  "description": "Plataforma de streaming VIP con modelos en vivo 24/7, regalos interactivos y recargas BEP-20.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090f",
+  "theme_color": "#db2777",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

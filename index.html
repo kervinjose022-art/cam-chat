@@ -4,6 +4,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>CamChat Live - Streaming VIP & Modelos en Vivo</title>
 <meta name="description" content="Plataforma de streaming VIP con modelos en vivo 24/7, regalos interactivos y recargas BEP-20.">
+<meta property="og:title" content="CamChat Live">
+<meta property="og:description" content="Plataforma de streaming VIP con modelos en vivo 24/7, regalos interactivos y recargas BEP-20.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <meta name="theme-color" content="#db2777">
@@ -270,4 +272,196 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
         <span class="inline-flex items-center gap-1 bg-pink-500/20 text-pink-300 px-2 py-0.5 rounded-full text-[8px] font-bold border border-pink-500/40 mb-1">
           <span class="w-1.5 h-1.5 rounded-full bg-red-500 ldot"></span> SALAS EN DIRECTO 24/7
         </span>
-        <h2 class="text-base sm:text-lg font-black text-white">Transmisiones <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-amber-300"
+        <h2 class="text-base sm:text-lg font-black text-white">Transmisiones <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-amber-300">VIP & Sensual</span></h2>
+        <p class="text-[10px] text-zinc-300">10 minutos libres para espectadores • Regalos VIP, gestos en vivo & recargas BEP-20.</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="recargarBonoGratis()" class="bg-zinc-900 hover:bg-zinc-800 border border-pink-500/40 text-pink-300 font-bold px-3 py-1.5 rounded-xl text-xs shadow active:scale-95">🎁 +100 Bono</button>
+        <button onclick="mostrarModalBEP20()" class="bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-black px-3 py-1.5 rounded-xl text-xs shadow flex items-center gap-1 active:scale-95"><i class="fa-brands fa-bitcoin"></i> Recargar</button>
+      </div>
+    </div>
+    <div id="grid-modelos" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+  </section>
+</main>
+
+<!-- SHOWROOM -->
+<div id="modal-showroom" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-2">
+  <div class="bg-[#0e101a] border border-pink-500/40 rounded-2xl max-w-4xl w-full h-[88vh] flex flex-col md:flex-row overflow-hidden relative shadow-2xl">
+    <button onclick="cerrarShow()" class="absolute top-2.5 right-2.5 z-30 bg-black/70 text-white w-7 h-7 rounded-full flex items-center justify-center border border-white/20 text-xs"><i class="fa-solid fa-xmark"></i></button>
+    <div class="relative flex-1 bg-black flex items-center justify-center overflow-hidden">
+      <img id="stream-img" src="" alt="Stream" class="w-full h-full object-cover live-motion">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none"></div>
+
+      <!-- CONTADOR 10 MINUTOS -->
+      <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 text-xs z-20">
+        <span class="bg-red-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white ldot"></span> EN VIVO</span>
+        <div onclick="mostrarModalBEP20()" class="bg-black/75 border border-amber-500/60 text-amber-300 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold flex items-center gap-1 cursor-pointer shadow">
+          <i class="fa-solid fa-clock text-amber-400"></i> <span id="stream-timer-val">10:00</span>
+          <span class="text-[7px] bg-amber-500 text-black px-1 rounded font-black">+ Recargar</span>
+        </div>
+      </div>
+
+      <div id="floating-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      <div id="model-gesture-badge" class="hidden absolute top-10 left-2.5 z-30 bg-pink-950/90 border border-pink-400 text-pink-200 text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur shadow-xl transition-all"></div>
+
+      <!-- GESTOS DIRECTOS -->
+      <div class="absolute bottom-11 left-2.5 right-2.5 flex gap-1 z-20 overflow-x-auto pb-0.5">
+        <button type="button" onclick="pedirGesto('beso')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[9px] px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">💋 Beso</button>
+        <button type="button" onclick="pedirGesto('guiño')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[9px] px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">😉 Guiño</button>
+        <button type="button" onclick="pedirGesto('baile')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[9px] px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">💃 Baile</button>
+        <button type="button" onclick="pedirGesto('acercar')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[9px] px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">🔥 Acercar</button>
+      </div>
+
+      <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between">
+        <div><h4 id="stream-model-name" class="text-sm font-black text-white"></h4><p id="stream-model-tag" class="text-[9px] text-pink-300 font-bold">Lencería VIP</p></div>
+        <button onclick="mostrarModalBEP20()" class="bg-amber-500 text-zinc-950 font-black px-2 py-1 rounded-lg text-xs shadow flex items-center gap-1"><i class="fa-brands fa-bitcoin"></i> BEP-20</button>
+      </div>
+
+      <!-- OVERLAY 10 MINUTOS EXPIRADOS -->
+      <div id="stream-time-expired" class="hidden absolute inset-0 z-40 bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center">
+        <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mb-2 border border-amber-500/40 animate-pulse"><i class="fa-solid fa-hourglass-end"></i></div>
+        <h3 class="text-base font-black text-white">¡Tus 10 Minutos Han Finalizado!</h3>
+        <p class="text-xs text-zinc-300 max-w-xs mt-1">Para seguir viendo la transmisión en directo y desbloquear regalos íntimos, recarga a la dirección BEP-20.</p>
+        <button onclick="mostrarModalBEP20()" class="mt-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-black px-4 py-2 rounded-xl text-xs shadow flex items-center gap-1.5 active:scale-95"><i class="fa-solid fa-bolt"></i> Recargar Billetera BEP-20</button>
+      </div>
+    </div>
+
+    <!-- PANEL DERECHO: CHAT + REGALOS (TIERNOS Y KIT SEXUAL) -->
+    <div class="w-full md:w-80 h-64 md:h-full bg-[#10121d] border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col justify-between">
+      <div class="p-2 border-b border-zinc-800 flex justify-between items-center text-xs font-bold text-zinc-300">
+        <span><i class="fa-solid fa-comments text-pink-500 mr-1"></i> Chat VIP</span>
+        <button onclick="mostrarModalBEP20()" class="text-[9px] text-amber-400 font-mono flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/30">🪙 <span id="chat-tokens-val">0</span> +</button>
+      </div>
+      <div id="stream-chat-messages" class="flex-1 p-2 overflow-y-auto space-y-1.5 text-xs"></div>
+
+      <!-- MENU DE REGALOS -->
+      <div class="p-1.5 bg-zinc-950 border-t border-zinc-800">
+        <div class="flex gap-1 mb-1">
+          <button type="button" onclick="tabRegalos('tiernos')" id="tab-reg-tiernos" class="flex-1 py-0.5 rounded text-[9px] font-bold bg-pink-900/60 text-pink-200">🎁 Regalos Tiernos</button>
+          <button type="button" onclick="tabRegalos('sexual')" id="tab-reg-sexual" class="flex-1 py-0.5 rounded text-[9px] font-bold bg-zinc-800 text-zinc-400">🔥 Kit Sexual VIP</button>
+        </div>
+        <div id="grid-regalos-tiernos" class="grid grid-cols-2 gap-1 text-[10px] font-bold">
+          <button onclick="enviarRegaloEspecial('flores_amarillas',3,'🌻 Flores Amarillas')" class="py-1 bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 text-amber-300 rounded flex items-center justify-between px-1.5"><span>🌻 Flores Amarillas</span><span class="text-zinc-400 font-mono">$3</span></button>
+          <button onclick="enviarRegaloEspecial('tulipanes',3,'🌷 Tulipanes')" class="py-1 bg-zinc-900 hover:bg-zinc-800 border border-rose-500/30 text-rose-300 rounded flex items-center justify-between px-1.5"><span>🌷 Tulipanes</span><span class="text-zinc-400 font-mono">$3</span></button>
+          <button onclick="enviarRegaloEspecial('stitch',5,'💙 Stitch')" class="py-1 bg-zinc-900 hover:bg-zinc-800 border border-sky-500/30 text-sky-300 rounded flex items-center justify-between px-1.5"><span>💙 Stitch</span><span class="text-zinc-400 font-mono">$5</span></button>
+          <button onclick="enviarRegaloEspecial('hello_kitty',7,'🎀 Hello Kitty')" class="py-1 bg-zinc-900 hover:bg-zinc-800 border border-pink-500/30 text-pink-300 rounded flex items-center justify-between px-1.5"><span>🎀 Hello Kitty</span><span class="text-zinc-400 font-mono">$7</span></button>
+        </div>
+        <div id="grid-regalos-sexual" class="hidden grid grid-cols-2 gap-1 text-[10px] font-bold">
+          <button onclick="enviarRegaloEspecial('mascara',10,'🎭 Máscara')" class="py-1 bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-purple-200 rounded flex items-center justify-between px-1.5"><span>🎭 Máscara</span><span class="text-purple-300 font-mono">$10</span></button>
+          <button onclick="enviarRegaloEspecial('latigo',10,'🖤 Látigo')" class="py-1 bg-zinc-950 hover:bg-zinc-900 border border-red-500/50 text-red-300 rounded flex items-center justify-between px-1.5"><span>🖤 Látigo</span><span class="text-red-400 font-mono">$10</span></button>
+          <button onclick="enviarRegaloEspecial('babydoll',15,'👗 Baby Doll')" class="py-1 bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 rounded flex items-center justify-between px-1.5"><span>👗 Baby Doll</span><span class="text-rose-300 font-mono">$15</span></button>
+          <button onclick="enviarRegaloEspecial('vibrador',20,'⚡ Vibrador VIP')" class="py-1 bg-gradient-to-r from-pink-600 to-rose-600 text-white rounded flex items-center justify-between px-1.5 shadow"><span>⚡ Vibrador</span><span class="text-amber-300 font-mono font-black">$20</span></button>
+        </div>
+      </div>
+
+      <form onsubmit="enviarMensajeChat(event)" class="p-2 bg-[#0a0c14] border-t border-zinc-800 flex gap-1.5">
+        <input type="text" id="stream-chat-input" placeholder="Escribe a la modelo..." class="inpt">
+        <button type="submit" class="bg-pink-600 text-white w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BILLETERA BEP-20 -->
+<div id="modal-bep20" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-amber-500/50 rounded-2xl max-w-sm w-full p-4 shadow-2xl relative text-center">
+    <button onclick="cerrarModalBEP20()" class="absolute top-3 right-3 text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center text-lg mb-2 border border-amber-500/40"><i class="fa-brands fa-bitcoin"></i></div>
+    <h3 class="text-sm font-black text-amber-300">Recargar Saldo & Tiempo VIP</h3>
+    <p class="text-[11px] text-zinc-300 mt-0.5">Red: <span class="text-amber-400 font-bold">Binance Smart Chain (BEP-20)</span></p>
+    <p class="text-[10px] text-zinc-400">Acepta USDT, BNB y BUSD para ver transmisiones sin límite y enviar regalos íntimos.</p>
+    <div class="mt-3 bg-zinc-950 p-2.5 rounded-xl border border-zinc-800 text-left space-y-2">
+      <div class="text-[9px] text-zinc-400 flex justify-between"><span>Dirección BEP-20 (BSC):</span><span class="text-emerald-400 font-bold">Oficial Activa</span></div>
+      <div class="font-mono text-[11px] text-amber-300 break-all select-all bg-black/80 p-2 rounded-lg border border-amber-500/40 font-bold">0x29f0f1edd5258ee3b7553bff665df4d1dd811af0</div>
+      <button onclick="copiarBilleteraBEP20()" class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black py-2 rounded-xl text-xs shadow flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-regular fa-copy"></i> Copiar Dirección BEP-20</button>
+    </div>
+    <div class="mt-3 grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+      <button onclick="recargarPaqueteBEP20(5, 50)" class="bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 p-2 rounded-xl text-amber-300"><div>🪙 50</div><div class="text-[9px] text-zinc-400">$5 USDT</div></button>
+      <button onclick="recargarPaqueteBEP20(10, 120)" class="bg-zinc-900 hover:bg-zinc-800 border border-pink-500/40 p-2 rounded-xl text-pink-300"><div>🪙 120</div><div class="text-[9px] text-zinc-400">$10 USDT</div></button>
+      <button onclick="recargarPaqueteBEP20(20, 300)" class="bg-gradient-to-br from-amber-500/20 to-pink-500/20 border border-amber-400 p-2 rounded-xl text-white"><div>👑 300</div><div class="text-[9px] text-amber-300">$20 VIP</div></button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DESCARGAR APK ANDROID -->
+<div id="modal-apk" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-emerald-500/50 rounded-2xl max-w-sm w-full p-4 shadow-2xl relative text-center">
+    <button onclick="cerrarModalDescargarAPK()" class="absolute top-3 right-3 text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center text-2xl mb-2 border border-emerald-500/40"><i class="fa-brands fa-android"></i></div>
+    <h3 class="text-sm font-black text-white">CamChat LIVE para Android</h3>
+    <p class="text-[11px] text-zinc-300 mt-1">Instala la aplicación oficial en tu teléfono para recibir alertas de shows en vivo y entrar en 1 toque.</p>
+    <div class="mt-3 bg-zinc-950 p-3 rounded-xl border border-zinc-800 text-left text-[11px] text-zinc-300 space-y-1.5">
+      <div><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Acceso directo desde tu pantalla de inicio</div>
+      <div><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Transmisiones 1080p sin barras del navegador</div>
+      <div><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Notificaciones de regalos y modelos en vivo</div>
+    </div>
+    <button onclick="instalarAppAndroid()" class="mt-3 w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-black py-2.5 rounded-xl text-xs shadow flex items-center justify-center gap-2 active:scale-95">
+      <i class="fa-solid fa-download"></i> Instalar App / Descargar Acceso
+    </button>
+  </div>
+</div>
+
+<!-- STUDIO WEBCAM MODELO STREAMER -->
+<div id="modal-streamer-studio" class="fixed inset-0 z-50 bg-black/95 backdrop-blur hidden items-center justify-center p-2">
+  <div class="bg-[#0e101a] border border-rose-500/50 rounded-2xl max-w-4xl w-full h-[90vh] flex flex-col md:flex-row overflow-hidden relative shadow-2xl">
+    <button onclick="cerrarStudioModelo()" class="absolute top-2.5 right-2.5 z-30 bg-black/70 text-white w-7 h-7 rounded-full flex items-center justify-center border border-white/20 text-xs"><i class="fa-solid fa-xmark"></i></button>
+    <div class="relative flex-1 bg-zinc-950 flex items-center justify-center overflow-hidden">
+      <video id="webcam-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+      <div id="webcam-placeholder" class="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950 p-4 text-center">
+        <i class="fa-solid fa-camera text-4xl text-pink-500 mb-2"></i>
+        <h3 class="text-base font-black text-white">Estudio de Transmisión en Vivo</h3>
+        <p class="text-xs text-zinc-400 mt-1 max-w-xs">Enciende tu cámara para salir en la pantalla principal de CamChat y ganar tokens.</p>
+        <button onclick="iniciarCamaraWeb()" class="mt-4 bg-gradient-to-r from-red-600 to-pink-600 text-white font-black px-4 py-2 rounded-xl text-xs shadow flex items-center gap-2"><i class="fa-solid fa-circle text-xs text-white ldot"></i> ACTIVAR MI CÁMARA</button>
+      </div>
+      <div id="studio-live-hud" class="hidden absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between text-xs">
+        <span class="bg-red-600 text-white text-[9px] font-black px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow"><span class="w-2 h-2 rounded-full bg-white ldot"></span> TRANSMITIENDO EN VIVO</span>
+        <div class="flex gap-1.5">
+          <span class="bg-black/70 text-zinc-200 text-[10px] px-2 py-0.5 rounded-full border border-white/10">👁️ <span id="studio-viewers-count">1</span></span>
+          <span class="bg-amber-500 text-zinc-950 font-black text-[10px] px-2 py-0.5 rounded-full shadow">🪙 <span id="studio-tokens-earned">0</span> Ganados</span>
+        </div>
+      </div>
+      <div id="studio-controls" class="hidden absolute bottom-3 left-3 right-3 flex justify-center gap-2">
+        <button onclick="detenerCamaraWeb()" class="bg-zinc-900/90 text-red-400 border border-red-500/50 px-3 py-1.5 rounded-xl text-xs font-bold"><i class="fa-solid fa-stop mr-1"></i> Finalizar En Vivo</button>
+      </div>
+    </div>
+    <div class="w-full md:w-72 h-52 md:h-full bg-[#10121d] border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col justify-between">
+      <div class="p-2 border-b border-zinc-800 flex justify-between text-xs font-bold text-zinc-300"><span><i class="fa-solid fa-heart text-pink-500 mr-1"></i> Propinas de tu Sala</span><span class="text-[9px] text-amber-400 font-mono">Billetera Activa</span></div>
+      <div id="studio-tips-list" class="flex-1 p-2 overflow-y-auto space-y-1.5 text-xs"><div class="text-center text-zinc-500 text-[11px] py-4">Tus propinas recibidas aparecerán aquí en vivo.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="modal-auth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-pink-500/40 rounded-2xl max-w-xs w-full p-4 shadow-2xl relative">
+    <button onclick="document.getElementById('modal-auth').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+    <div class="flex border-b border-zinc-800 mb-3">
+      <button id="tab-login" onclick="tabAuth('login')" class="flex-1 pb-1.5 text-xs font-bold text-pink-400 border-b-2 border-pink-500">Ingresar</button>
+      <button id="tab-registro" onclick="tabAuth('reg')" class="flex-1 pb-1.5 text-xs font-bold text-zinc-400">Crear Cuenta</button>
+    </div>
+    <div id="auth-err" class="hidden mb-2 p-1.5 rounded text-xs bg-red-950 border border-red-500 text-red-200"></div>
+    <form id="f-login" onsubmit="procesarLogin(event)" class="space-y-2">
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Correo</label><input type="email" id="login-email" required placeholder="tu@correo.com" class="inpt"></div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Contraseña (Opcional)</label><input type="password" id="login-pass" placeholder="••••••••" class="inpt"></div>
+      <button type="submit" class="w-full btn-p py-2 text-xs shadow">Ingresar</button>
+      <button type="button" onclick="loginRapido()" class="w-full bg-zinc-900 text-amber-300 border border-amber-500/40 rounded-xl py-1.5 text-xs font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-bolt text-amber-400"></i> Entrar con 1 Clic (Directo)</button>
+    </form>
+    <form id="f-reg" onsubmit="procesarReg(event)" class="space-y-2 hidden">
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Nombre o Alias Artístico</label><input type="text" id="reg-nom" required placeholder="Ej. Camila Star" class="inpt"></div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Correo</label><input type="email" id="reg-mail" required placeholder="tu@correo.com" class="inpt"></div>
+      <div>
+        <label class="block text-[10px] text-zinc-300 mb-0.5">Tipo de Cuenta</label>
+        <select id="reg-rol" class="inpt cursor-pointer">
+          <option value="Usuario">👤 Espectador VIP (Ver Shows)</option>
+          <option value="Modelo">💄 Modelo Streamer (Transmitir en Vivo)</option>
+        </select>
+      </div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Contraseña</label><input type="password" id="reg-pw" placeholder="••••••••" class="inpt"></div>
+      <button type="submit" class="w-full btn-p py-2 text-xs shadow">Crear Mi Cuenta</button>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

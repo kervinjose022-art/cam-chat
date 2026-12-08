@@ -270,5 +270,280 @@ function cerrarModalBEP20(){
   $("modal-bep20").classList.remove("flex");
 }
 function copiarBilleteraBEP20(){
-  navigator.clipboard.writeText(BEP20).then(()=>{
-    alertar("✅ Dirección BEP-20 copiada: "+BEP20);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(BEP20).then(()=>{
+      alertar("✅ Dirección BEP-20 copiada: "+BEP20);
+    }).catch(()=>{
+      alertar("📋 Copia manual BEP-20: "+BEP20);
+    });
+  }else{
+    alertar("📋 Copia manual BEP-20: "+BEP20);
+  }
+}
+
+function recargarPaqueteBEP20(usd,tokens){
+  if(!user){cerrarModalBEP20();mostrarModalAuth("login");return;}
+  user.tokens_balance=(user.tokens_balance||0)+tokens;
+  streamTimerSecs=600;
+  localStorage.setItem("cam_u",JSON.stringify(user));
+  updateUI(user);
+  if($("chat-tokens-val"))$("chat-tokens-val").textContent=user.tokens_balance;
+  if($("stream-time-expired"))$("stream-time-expired").classList.add("hidden");
+  if(db)db.collection("Usuarios").doc(user.uid).set({tokens_balance:user.tokens_balance,ultima_recarga_usd:usd},{merge:true}).catch(()=>{});
+  cerrarModalBEP20();
+  alertar("✅ Paquete $"+usd+" USDT acreditado: +"+tokens+" Tokens VIP.");
+}
+
+/* MODAL DESCARGAR APK */
+function mostrarModalDescargarAPK(){
+  const m=$("modal-apk");if(!m)return;
+  m.classList.remove("hidden");m.classList.add("flex");
+}
+function cerrarModalDescargarAPK(){
+  const m=$("modal-apk");if(!m)return;
+  m.classList.add("hidden");m.classList.remove("flex");
+}
+async function instalarAppAndroid(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    try{await deferredPrompt.userChoice;}catch(e){}
+    deferredPrompt=null;
+    cerrarModalDescargarAPK();
+    return;
+  }
+  cerrarModalDescargarAPK();
+  alertar("📱 En Chrome Android toca el menú (⋮) y elige 'Agregar a la pantalla principal' para instalar CamChat LIVE.");
+}
+
+/* GESTOS Y MOVIMIENTOS EN VIVO */
+function animarGesto(t){
+  const img=$("stream-img"),badge=$("model-gesture-badge"),layer=$("floating-layer");
+  if(!img)return;
+  img.classList.remove("kiss-anim","wink-anim","dance-anim","zoom-anim","vibe-anim");
+  void img.offsetWidth;
+  let txt="",anim="",sym="";
+  const mN=(curShow?curShow.n:"La modelo");
+  if(t==="beso"){anim="kiss-anim";txt="💋 "+mN+" te lanza un beso ardiente...";sym="💋";}
+  else if(t==="guiño"){anim="wink-anim";txt="😉 "+mN+" te guiña el ojo con picardía...";sym="😉";}
+  else if(t==="baile"){anim="dance-anim";txt="💃 "+mN+" baila sensualmente para ti...";sym="✨";}
+  else if(t==="acercar"){anim="zoom-anim";txt="🔥 "+mN+" se acerca a tu pantalla...";sym="🔥";}
+  else if(t==="vibrador"){anim="vibe-anim";txt="⚡ "+mN+" enciende el vibrador VIP en vivo...";sym="⚡";}
+  else if(t==="babydoll"){anim="zoom-anim";txt="👗 "+mN+" modela su baby doll sensual...";sym="👗";}
+  else if(t==="latigo"){anim="kiss-anim";txt="🖤 "+mN+" juega con el látigo traviesa...";sym="🖤";}
+  else if(t==="mascara"){anim="wink-anim";txt="🎭 "+mN+" se pone la máscara secreta VIP...";sym="🎭";}
+  else{anim="dance-anim";txt="🎁 "+mN+" celebra tu regalo especial...";sym="💖";}
+  img.classList.add(anim);
+  if(badge){badge.textContent=txt;badge.classList.remove("hidden");setTimeout(()=>badge.classList.add("hidden"),2500);}
+  if(layer&&sym){
+    for(let k=0;k<4;k++){
+      setTimeout(()=>{
+        const f=document.createElement("div");f.className="fheart absolute text-2xl font-bold drop-shadow";
+        f.style.left=(20+Math.random()*60)+"%";f.style.bottom=(25+Math.random()*30)+"%";f.textContent=sym;
+        layer.appendChild(f);setTimeout(()=>f.remove(),1200);
+      },k*160);
+    }
+  }
+}
+
+function pedirGesto(t){
+  if(!curShow)return;
+  const nom=(user?user.nombre:"Mi rey");animarGesto(t);
+  const chat=$("stream-chat-messages");
+  let uReq="",rep="";
+  if(t==="beso"){uReq="💋 ¡Lánzame un beso mi amor!";rep="¡Muakkk para ti sólito "+nom+"! 💋 Te mando un beso bien apasionado...";}
+  else if(t==="guiño"){uReq="😉 ¡Dame un guiño picarón!";rep="[Te mira fijamente, sonríe coqueta y te guiña el ojo] 😉 ¿Te gustó mi guiño mi rey?";}
+  else if(t==="baile"){uReq="💃 ¡Baila sensual para mí!";rep="Mmm me encanta cómo me lo pides... [da una vuelta suave moviendo sus curvas] 🔥";}
+  else if(t==="acercar"){uReq="🔥 ¡Acércate más a la pantalla!";rep="[Se acerca a la cámara mirándote fijamente a los ojos] Aquí estoy bien cerquita de ti "+nom+" 😏";}
+  chat.innerHTML+='<div class="bg-zinc-900 border border-zinc-800 p-2 rounded-xl text-zinc-200"><div class="font-bold text-zinc-400 text-[10px]">'+nom+'</div><div>'+uReq+'</div></div>';
+  chat.scrollTop=chat.scrollHeight;
+  setTimeout(()=>{
+    chat.innerHTML+='<div class="bg-pink-950/70 border border-pink-500/40 p-2 rounded-xl text-pink-100"><div class="font-bold text-pink-400 text-[10px]">💖 '+curShow.n+'</div><div>'+rep+'</div></div>';
+    chat.scrollTop=chat.scrollHeight;
+  },800);
+}
+
+function tabRegalos(t){
+  const isT=(t==="tiernos");
+  const bt=$("tab-reg-tiernos"),bs=$("tab-reg-sexual");
+  const gt=$("grid-regalos-tiernos"),gs=$("grid-regalos-sexual");
+  if(bt&&bs&&gt&&gs){
+    bt.className=isT?"flex-1 py-0.5 rounded text-[9px] font-bold bg-pink-900/60 text-pink-200":"flex-1 py-0.5 rounded text-[9px] font-bold bg-zinc-800 text-zinc-400";
+    bs.className=!isT?"flex-1 py-0.5 rounded text-[9px] font-bold bg-rose-900/70 text-rose-200":"flex-1 py-0.5 rounded text-[9px] font-bold bg-zinc-800 text-zinc-400";
+    gt.classList.toggle("hidden",!isT);
+    gs.classList.toggle("hidden",isT);
+  }
+}
+
+function mostrarToastRegalo(emisor,modelo,regalo,tokens){
+  const cont=$("gift-toast-container");if(!cont)return;
+  const el=document.createElement("div");
+  el.className="toast-gift bg-gradient-to-r from-pink-950/95 via-[#181226]/95 to-amber-950/95 border border-amber-400/60 text-white px-3 py-2 rounded-xl shadow-2xl flex items-center justify-between text-xs";
+  el.innerHTML='<div><span class="font-black text-amber-300">'+emisor+'</span> envió <span class="font-bold text-pink-300">'+regalo+'</span> a <b>'+modelo+'</b></div><span class="font-mono font-black text-amber-400 ml-2">🪙 '+tokens+'</span>';
+  cont.appendChild(el);
+  setTimeout(()=>el.remove(),4000);
+}
+
+/* ENVIAR REGALOS TIERNOS & KIT SEXUAL */
+function enviarRegaloEspecial(tipo,precioUsd,nombreRegalo){
+  if(!user){mostrarModalAuth("login");return;}
+  const tokensCosto=precioUsd*10;
+  const isAdm=isAdmin(user.email,user.rol);
+  if(!isAdm&&(user.tokens_balance||0)<tokensCosto){
+    alertar("Saldo insuficiente para "+nombreRegalo+" ($"+precioUsd+"). Recarga con BEP-20.");
+    mostrarModalBEP20();
+    return;
+  }
+  if(!isAdm){
+    user.tokens_balance-=tokensCosto;
+    localStorage.setItem("cam_u",JSON.stringify(user));
+    updateUI(user);
+    if(db)db.collection("Usuarios").doc(user.uid).update({tokens_balance:user.tokens_balance}).catch(()=>{});
+  }
+  $("chat-tokens-val").textContent=user.tokens_balance||0;
+  reproducirSonidoRegalo();
+  if(tipo==="vibrador")animarGesto("vibrador");
+  else if(tipo==="latigo")animarGesto("latigo");
+  else if(tipo==="babydoll")animarGesto("babydoll");
+  else if(tipo==="mascara")animarGesto("mascara");
+  else animarGesto("beso");
+
+  const modeloNombre=curShow?curShow.n:"Modelo VIP";
+  mostrarToastRegalo(user.nombre||"VIP",modeloNombre,nombreRegalo,tokensCosto);
+
+  if(curShow&&curShow.isReal&&curShow.id&&db){
+    db.collection("Usuarios").doc(curShow.id).get().then(snap=>{
+      const g=(snap.exists&&snap.data().tokens_ganados)||0;
+      db.collection("Usuarios").doc(curShow.id).set({tokens_ganados:g+tokensCosto},{merge:true}).catch(()=>{});
+    }).catch(()=>{});
+  }
+  if(db){
+    db.collection("Regalos").add({
+      emisor:user.nombre||user.email,
+      modelo:modeloNombre,
+      regalo:nombreRegalo,
+      tokens:tokensCosto,
+      usd:precioUsd,
+      fecha:new Date().toISOString()
+    }).catch(()=>{});
+  }
+  const feed=$("panel-feed-regalos");
+  if(feed){
+    if(feed.textContent.includes("aparecerán aquí"))feed.innerHTML="";
+    feed.insertAdjacentHTML("afterbegin",'<div class="bg-zinc-900/90 border border-pink-500/30 p-2 rounded-xl flex justify-between items-center"><div><span class="font-bold text-pink-300">'+(user.nombre||"Usuario")+'</span> → <span class="font-bold text-white">'+modeloNombre+'</span> <span class="text-amber-300">('+nombreRegalo+')</span></div><span class="font-mono font-black text-amber-400">🪙 '+tokensCosto+'</span></div>');
+  }
+
+  const chat=$("stream-chat-messages");
+  chat.innerHTML+='<div class="bg-amber-950/70 border border-amber-500/40 p-2 rounded-xl text-amber-200 text-[11px]"><div class="font-bold text-amber-400 text-[10px]">🎁 Regalo Enviado</div>'+nombreRegalo+' • 🪙 '+tokensCosto+' Tokens</div>';
+  chat.scrollTop=chat.scrollHeight;
+  setTimeout(()=>{
+    let resp="¡Qué detalle tan hermoso mi rey! Me encantas 💕";
+    if(tipo==="vibrador")resp="¡Ayyy mi amor! Encendiste el vibrador VIP... me vuelves loca ⚡🔥";
+    else if(tipo==="babydoll")resp="¡Me encanta este baby doll! Voy a modelarlo solo para ti 😘👗";
+    else if(tipo==="latigo")resp="Mmm qué travieso eres... vamos a jugar fuerte esta noche 🖤🔥";
+    else if(tipo==="mascara")resp="¡Misterio y seducción total contigo mi rey! 🎭✨";
+    chat.innerHTML+='<div class="bg-pink-950/70 border border-pink-500/40 p-2 rounded-xl text-pink-100"><div class="font-bold text-pink-400 text-[10px]">💖 '+modeloNombre+'</div><div>'+resp+'</div></div>';
+    chat.scrollTop=chat.scrollHeight;
+  },900);
+}
+
+function responderChatInteligente(raw){
+  const t=raw.toLowerCase(),nom=(user?(user.nombre||"mi rey"):"mi amor"),mN=(curShow?curShow.n:"Vanessa");
+  const has=(k)=>t.includes(k);
+  if(has("beso")||has("besito")||has("muak")||has("pico")){animarGesto("beso");return "¡Muakkk! 💋 Te mandé un beso apasionado a tus labios "+nom+"... ¿lo sentiste rico? 🥰";}
+  if(has("guiñ")||has("ojo")||has("ojito")){animarGesto("guiño");return "[Te mira con picardía y te guiña el ojo] 😉 Ese guiño fue exclusivo para ti mi cielo...";}
+  if(has("baila")||has("baile")||has("mueve")||has("vuelta")||has("cuerpo")){animarGesto("baile");return "Mmm me encanta bailar para ti... [gira sensualmente al ritmo] 🔥 ¿Te gusta cómo me muevo?";}
+  if(has("cerca")||has("acerca")||has("ven")||has("mira")){animarGesto("acercar");return "[Se acerca a la cámara susurrándote] Aquí estoy bien cerquita de ti "+nom+"... 😏";}
+  if(has("hola")||has("buenas")||has("hey")||has("saludos")){return "¡Hola "+nom+"! Qué delicia tenerte en mi sala hoy. ¿Cómo te trata la noche? Estoy lista para ti 💕";}
+  if(has("hermosa")||has("linda")||has("bella")||has("rica")||has("guapa")||has("preciosa")||has("mamacita")||has("diosa")){animarGesto("guiño");return "Ayyy qué lindo eres "+nom+"... me haces sonrojar 🙈 Me fascinan tus piropos, quédate conmigo a solas 💋";}
+  if(has("ropa")||has("lencer")||has("quitate")||has("desnud")||has("show")||has("sexy")){return "Mmm qué travieso... 🔥 Mándame un regalo del Kit Sexual o una recarga VIP y te doy un show privado ardiente.";}
+  if(has("te amo")||has("te quiero")||has("amor")||has("bebe")||has("bb")||has("cariño")||has("gracias")){return "¡Tan tierno mi amor! Me encanta cuando me hablas así de dulce... me tienes fascinada 💕✨";}
+  if(has("si")||has("sí")||has("claro")||has("dale")||has("ok")||has("vamos")||has("quiero")){animarGesto("beso");return "¡Esooo! Me fascinan los hombres decididos 😏 Pídeme un baile, un besito o un guiño mi cielo.";}
+  if(has("donde")||has("edad")||has("haces")||has("nombre")){return "Soy "+mN+" y transmito en vivo para ti mi rey 🔥 ¿Desde qué ciudad me estás viendo hoy?";}
+  const v=["¡Qué rico mensaje "+nom+"! Me fascina tu compañía en mi sala ❤️","¡Disfrutemos este show privado juntos mi amor! ✨","¡Gracias por estar aquí "+nom+"! Mándame un guiño o corazoncito para seguir jugando juntos 💋","¡Aquí estoy toda tuya cielo! Dime qué más quieres ver de mí... 😏"];
+  return v[Math.floor(Math.random()*v.length)];
+}
+
+function enviarMensajeChat(e){
+  e.preventDefault();const inp=$("stream-chat-input");const txt=inp.value.trim();if(!txt)return;
+  const chat=$("stream-chat-messages");
+  chat.innerHTML+='<div class="bg-zinc-900 border border-zinc-800 p-2 rounded-xl text-zinc-200"><div class="font-bold text-zinc-400 text-[10px]">'+(user?user.nombre:"Tú")+'</div><div>'+txt+'</div></div>';
+  inp.value="";chat.scrollTop=chat.scrollHeight;
+  setTimeout(()=>{
+    const rep=responderChatInteligente(txt);
+    chat.innerHTML+='<div class="bg-pink-950/70 border border-pink-500/40 p-2 rounded-xl text-pink-100"><div class="font-bold text-pink-400 text-[10px]">💖 '+(curShow?curShow.n:"Host")+'</div><div>'+rep+'</div></div>';
+    chat.scrollTop=chat.scrollHeight;
+  },1000);
+}
+
+function recargarBonoGratis(){
+  if(!user){mostrarModalAuth("login");return;}
+  user.tokens_balance=(user.tokens_balance||0)+100;
+  localStorage.setItem("cam_u",JSON.stringify(user));
+  updateUI(user);
+  if(db)db.collection("Usuarios").doc(user.uid).update({tokens_balance:user.tokens_balance}).catch(()=>{});
+  alertar("🎁 +100 Tokens Bono sumados a tu cuenta.");
+}
+
+function iniciarEscuchaUsuariosAdmin(){
+  renderPanelSalas();
+  if(!db)return;
+  db.collection("Usuarios").onSnapshot(snap=>{
+    let docs=[];snap.forEach(d=>docs.push({id:d.id,...d.data()}));
+    let tok=0,espec=[],mods=[];
+    docs.forEach(u=>{
+      tok+=parseInt(u.tokens_balance||0,10);
+      if(isModel(u.rol))mods.push(u);else espec.push(u);
+    });
+    if($("stat-total-usuarios"))$("stat-total-usuarios").textContent=docs.length;
+    if($("stat-usuarios-reg"))$("stat-usuarios-reg").textContent=espec.length;
+    if($("stat-modelos-reg"))$("stat-modelos-reg").textContent=mods.length;
+    if($("stat-total-tokens"))$("stat-total-tokens").textContent=tok.toLocaleString();
+    if($("count-tab-espectadores"))$("count-tab-espectadores").textContent=espec.length;
+    if($("count-tab-modelos"))$("count-tab-modelos").textContent=mods.length;
+
+    const tbE=$("panel-espectadores-tbody");
+    if(tbE){
+      tbE.innerHTML=espec.length?espec.map(u=>{
+        const isK=isAdmin(u.correo,u.rol);
+        return '<tr class="hover:bg-zinc-800/40"><td class="py-2 px-2 font-bold text-white">'+(u.nombre||"Espectador")+'</td><td class="py-2 px-2 text-[10px] text-zinc-400 font-mono">'+(u.correo||"-")+'</td><td class="py-2 px-2 text-amber-400 font-mono font-bold">🪙 '+(u.tokens_balance||0)+'</td><td class="py-2 px-2 text-[10px] font-bold '+(isK?"text-amber-400":"text-emerald-400")+'">'+(isK?"👑 Master":"Activo")+'</td><td class="py-2 px-2 text-right"><button onclick="sumarTokensUsuario(\''+u.id+'\',50)" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+50</button></td></tr>';
+      }).join(""):'<tr><td colspan="5" class="py-4 text-center text-zinc-500">No hay espectadores registrados aún.</td></tr>';
+    }
+
+    const tbM=$("panel-modelos-tbody");
+    if(tbM){
+      tbM.innerHTML=mods.length?mods.map(u=>{
+        const tg=u.tokens_ganados||0;
+        const usd=(tg*0.1).toFixed(2);
+        return '<tr class="hover:bg-zinc-800/40"><td class="py-2 px-2 font-bold text-white">'+(u.nombre||"Modelo")+'</td><td class="py-2 px-2 text-[10px] text-zinc-400 font-mono">'+(u.correo||"-")+'</td><td class="py-2 px-2 text-[10px] font-bold '+(u.en_vivo?"text-red-400":"text-zinc-400")+'">'+(u.en_vivo?"🔴 EN VIVO":"Offline")+'</td><td class="py-2 px-2 text-amber-400 font-mono font-bold">🪙 '+tg+'</td><td class="py-2 px-2 text-emerald-400 font-mono font-bold">$'+usd+'</td><td class="py-2 px-2 text-right"><button onclick="entrarShowReal(\''+u.id+'\',\''+(u.nombre||"Modelo")+'\','+(u.costo_minuto||60)+')" class="bg-pink-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">VER SALA</button></td></tr>';
+      }).join(""):'<tr><td colspan="6" class="py-4 text-center text-zinc-500">No hay modelos registradas aún.</td></tr>';
+    }
+  },()=>{});
+}
+
+async function sumarTokensUsuario(uid,c){
+  if(!db)return;
+  try{
+    const r=db.collection("Usuarios").doc(uid);const s=await r.get();
+    const cur=(s.exists&&s.data().tokens_balance)||0;
+    await r.update({tokens_balance:cur+c});alertar("+"+c+" tokens asignados.");
+  }catch(e){}
+}
+
+function alertar(m){
+  const al=$("global-alert");
+  $("global-alert-text").textContent=m;
+  al.className="mb-3 p-2.5 rounded-xl border bg-pink-950 border-pink-500/60 text-pink-200 text-xs flex justify-between shadow";
+  al.classList.remove("hidden");setTimeout(()=>al.classList.add("hidden"),3500);
+}
+
+window.addEventListener("beforeinstallprompt",(e)=>{
+  e.preventDefault();
+  deferredPrompt=e;
+});
+
+window.addEventListener("DOMContentLoaded",()=>{
+  renderModelos();
+  escucharModelosEnVivo();
+  const s=localStorage.getItem("cam_u");
+  if(s){try{const p=JSON.parse(s);if(p&&p.email)updateUI(p);}catch(e){}}
+});
