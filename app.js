@@ -68,6 +68,10 @@ function renderModelos(){
   renderPanelSalas();
 }
 
+let unsubSelf=null,unsubAdminUsers=null,unsubAdminGifts=null,unsubAdminRecharges=null,unsubModelGifts=null;
+
+function escHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 function updateUI(u){
   user=u;
   $("active-user-name").textContent=u?(u.nombre||u.email.split("@")[0]):"Invitado";
@@ -78,9 +82,8 @@ function updateUI(u){
   const mBanner=$("model-top-banner");
   const aBanner=$("admin-top-banner");
   if(u){
-    if((u.tokens_balance||0)<=0){u.tokens_balance=100;localStorage.setItem("cam_u",JSON.stringify(u));if(db)db.collection("Usuarios").doc(u.uid).set({tokens_balance:100},{merge:true}).catch(()=>{});}
     pill.classList.add("flex");
-    $("header-tokens-val").textContent=u.tokens_balance;
+    $("header-tokens-val").textContent=u.tokens_balance??0;
     const isAdm=isAdmin(u.email,u.rol);
     const isM=isModel(u.rol);
     const badge=$("active-user-badge");
@@ -96,13 +99,18 @@ function updateUI(u){
       const tokG=u.tokens_ganados||0;
       $("model-badge-tokens").textContent=tokG;
       $("model-badge-usd").textContent="$"+(tokG*0.1).toFixed(1)+" USD";
-      iniciarEscuchaUsuariosAdmin();
+      iniciarEscuchaPropinasModelo();
     }else{
       badge.textContent="VIP";badge.className="px-1 py-0.2 rounded text-[8px] font-bold bg-pink-900/60 text-pink-300";
       aBanner.classList.add("hidden");mBanner.classList.add("hidden");
     }
   }else{
     aBanner.classList.add("hidden");mBanner.classList.add("hidden");
+    if(unsubSelf){unsubSelf();unsubSelf=null;}
+    if(unsubAdminUsers){unsubAdminUsers();unsubAdminUsers=null;}
+    if(unsubAdminGifts){unsubAdminGifts();unsubAdminGifts=null;}
+    if(unsubAdminRecharges){unsubAdminRecharges();unsubAdminRecharges=null;}
+    if(unsubModelGifts){unsubModelGifts();unsubModelGifts=null;}
   }
   syncPerfilUI();
 }
@@ -150,50 +158,113 @@ function tabAuth(t){
   $("f-login").classList.toggle("hidden",!isL);$("f-reg").classList.toggle("hidden",isL);
 }
 
-function loginRapido(){
-  const em=($("login-email").value||"").trim().toLowerCase();
-  if(!em){$("auth-err").textContent="Escribe tu correo arriba.";$("auth-err").classList.remove("hidden");return;}
-  ejecutarLogin(em);
+function authErrMsg(e){
+  const code=(e&&e.code)||"";
+  if(code==="auth/wrong-password"||code==="auth/invalid-credential")return "Correo o contraseña incorrectos.";
+  if(code==="auth/user-not-found")return "No existe cuenta con este correo. Pulsa Crear Cuenta.";
+  if(code==="auth/email-already-in-use")return "Este correo ya está registrado. Inicia sesión con tu contraseña.";
+  if(code==="auth/weak-password")return "La contraseña debe tener al menos 6 caracteres.";
+  if(code==="auth/invalid-email")return "Escribe un correo electrónico válido.";
+  if(code==="auth/too-many-requests")return "Demasiados intentos. Espera unos minutos e intenta de nuevo.";
+  return (e&&e.message)||"Error de autenticación.";
 }
+
+async function recuperarPassword(){
+  const err=$("auth-err");err.classList.add("hidden");
+  const em=($("login-email").value||"").trim().toLowerCase();
+  if(!em){err.textContent="Escribe tu correo arriba para enviarte el enlace.";err.classList.remove("hidden");return;}
+  try{
+    await auth.sendPasswordResetEmail(em);
+    alertar("📧 Te enviamos un correo para restablecer tu contraseña.");
+  }catch(e){err.textContent=authErrMsg(e);err.classList.remove("hidden");}
+}
+
 function procesarLogin(e){e.preventDefault();ejecutarLogin(($("login-email").value||"").trim().toLowerCase(),$("login-pass").value);}
 
 async function ejecutarLogin(em,pw){
   const err=$("auth-err");err.classList.add("hidden");
-  if(auth&&pw&&pw.length>=6){try{await auth.signInWithEmailAndPassword(em,pw);}catch(e){}}
-  const docId=em.replace(/[^a-zA-Z0-9]/g,"_");
-  let uData=null;
-  if(db){
-    try{
-      const d=await db.collection("Usuarios").doc(docId).get();
+  if(!pw||pw.length<6){err.textContent="Ingresa tu contraseña (mínimo 6 caracteres).";err.classList.remove("hidden");return;}
+  if(!auth){err.textContent="Servicio de autenticación no disponible.";err.classList.remove("hidden");return;}
+  try{
+    const cred=await auth.signInWithEmailAndPassword(em,pw);
+    const fbUser=cred.user;
+    const uid=fbUser.uid;
+    const isAdm=(em===ADMIN.toLowerCase());
+    let uData=null;
+    if(db){
+      const d=await db.collection("Usuarios").doc(uid).get();
       if(d.exists)uData=d.data();
-      if(!uData){const q=await db.collection("Usuarios").where("correo","==",em).limit(1).get();if(!q.empty)uData=q.docs[0].data();}
-    }catch(e){}
-  }
-  const isAdm=(em===ADMIN.toLowerCase());
-  if(isAdm||uData){
-    const s={uid:docId,email:em,nombre:(uData&&(uData.nombre||uData.name))||(isAdm?"Kervin Admin":em.split("@")[0]),rol:isAdm?"Administrador":((uData&&uData.rol)||"Usuario"),tokens_balance:isAdm?99999:((uData&&(uData.tokens_balance??100))??100),tokens_ganados:uData&&uData.tokens_ganados?uData.tokens_ganados:0};
-    if(isAdm&&db)db.collection("Usuarios").doc(docId).set({nombre:s.nombre,correo:em,rol:"Administrador",tokens_balance:99999},{merge:true}).catch(()=>{});
-    localStorage.setItem("cam_u",JSON.stringify(s));updateUI(s);$("modal-auth").classList.add("hidden");alertar("¡Bienvenido "+s.nombre+"!");
-  }else{
-    err.textContent="No existe cuenta con este correo. Pulsa Crear Cuenta.";err.classList.remove("hidden");
+      if(!uData){
+        const fallbackDoc={
+          nombre:isAdm?"Kervin Admin":(fbUser.displayName||em.split("@")[0]),
+          correo:em,
+          rol:isAdm?"Administrador":"Usuario",
+          tokens_balance:isAdm?99999:100,
+          tokens_ganados:0,
+          en_vivo:false,
+          costo_minuto:60,
+          creado_en:new Date().toISOString()
+        };
+        await db.collection("Usuarios").doc(uid).set(fallbackDoc);
+        uData=fallbackDoc;
+      }
+    }
+    const s={uid,email:em,nombre:(uData&&uData.nombre)||em.split("@")[0],rol:isAdm?"Administrador":((uData&&uData.rol)||"Usuario"),tokens_balance:isAdm?99999:((uData&&uData.tokens_balance)??100),tokens_ganados:(uData&&uData.tokens_ganados)||0};
+    updateUI(s);
+    escucharMiPerfil(uid);
+    $("modal-auth").classList.add("hidden");
+    alertar("¡Bienvenido "+s.nombre+"!");
+  }catch(e){
+    err.textContent=authErrMsg(e);
+    err.classList.remove("hidden");
   }
 }
 
 async function procesarReg(e){
   e.preventDefault();
+  const err=$("auth-err");err.classList.add("hidden");
   const nom=$("reg-nom").value.trim(),em=$("reg-mail").value.trim().toLowerCase(),pw=$("reg-pw").value;
-  const rolSelected=$("reg-rol").value;
-  const isAdm=(em===ADMIN.toLowerCase());const docId=em.replace(/[^a-zA-Z0-9]/g,"_");
-  if(auth&&pw&&pw.length>=6){try{await auth.createUserWithEmailAndPassword(em,pw);}catch(e){}}
-  const finalRol=isAdm?"Administrador":rolSelected;
-  const doc={nombre:nom,correo:em,rol:finalRol,tokens_balance:isAdm?99999:100,tokens_ganados:0,en_vivo:false,costo_minuto:60,creado_en:new Date().toISOString()};
-  if(db)db.collection("Usuarios").doc(docId).set(doc,{merge:true}).catch(()=>{});
-  const s={uid:docId,email:em,nombre:nom,rol:finalRol,tokens_balance:doc.tokens_balance,tokens_ganados:0};
-  localStorage.setItem("cam_u",JSON.stringify(s));updateUI(s);$("modal-auth").classList.add("hidden");alertar("¡Cuenta de "+finalRol+" creada!");
+  const rolSelected=$("reg-rol").value==="Modelo"?"Modelo":"Usuario";
+  if(!nom||nom.length<2){err.textContent="Escribe un nombre o alias válido.";err.classList.remove("hidden");return;}
+  if(!pw||pw.length<6){err.textContent="La contraseña debe tener al menos 6 caracteres.";err.classList.remove("hidden");return;}
+  if(!auth){err.textContent="Servicio de autenticación no disponible.";err.classList.remove("hidden");return;}
+  try{
+    const cred=await auth.createUserWithEmailAndPassword(em,pw);
+    const uid=cred.user.uid;
+    const isAdm=(em===ADMIN.toLowerCase());
+    const finalRol=isAdm?"Administrador":rolSelected;
+    const doc={nombre:nom,correo:em,rol:finalRol,tokens_balance:isAdm?99999:100,tokens_ganados:0,en_vivo:false,costo_minuto:60,creado_en:new Date().toISOString()};
+    if(db){
+      await db.collection("Usuarios").doc(uid).set(doc);
+      if(finalRol==="Modelo"){
+        await db.collection("Modelos").doc(uid).set({uid,nombre:nom,costo_minuto:60,en_vivo:false,country:socialState.country,flag:socialState.flag,lang:socialState.lang,likes:0,bio:"Streamer oficial en CamChat LIVE."},{merge:true});
+      }
+    }
+    const s={uid,email:em,nombre:nom,rol:finalRol,tokens_balance:doc.tokens_balance,tokens_ganados:0};
+    updateUI(s);
+    escucharMiPerfil(uid);
+    $("modal-auth").classList.add("hidden");
+    alertar("¡Cuenta de "+finalRol+" creada de forma segura!");
+  }catch(e){
+    err.textContent=authErrMsg(e);
+    err.classList.remove("hidden");
+  }
+}
+
+function escucharMiPerfil(uid){
+  if(!db||!uid)return;
+  if(unsubSelf)unsubSelf();
+  unsubSelf=db.collection("Usuarios").doc(uid).onSnapshot(snap=>{
+    if(!snap.exists)return;
+    const d=snap.data();
+    const isAdm=isAdmin(d.correo,d.rol);
+    updateUI({uid,email:d.correo||(user&&user.email)||"",nombre:d.nombre||"Usuario",rol:isAdm?"Administrador":(d.rol||"Usuario"),tokens_balance:d.tokens_balance??0,tokens_ganados:d.tokens_ganados||0});
+  },()=>{});
 }
 
 /* STUDIO MODELO REAL */
 function abrirStudioModelo(){
+  if(!user||!auth||!auth.currentUser){mostrarModalAuth("login");return;}
   $("modal-streamer-studio").classList.remove("hidden");
   $("modal-streamer-studio").classList.add("flex");
 }
@@ -202,6 +273,7 @@ function cerrarStudioModelo(){
   $("modal-streamer-studio").classList.remove("flex");
 }
 async function iniciarCamaraWeb(){
+  if(!user||!auth||!auth.currentUser){cerrarStudioModelo();mostrarModalAuth("login");return;}
   try{
     mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280}},audio:true});
     const vid=$("webcam-video");
@@ -210,10 +282,13 @@ async function iniciarCamaraWeb(){
     $("studio-live-hud").classList.remove("hidden");
     $("studio-controls").classList.remove("hidden");
     const updateLiveDoc=(fotoData)=>{
-      if(!user||!db)return;
-      const payload={en_vivo:true,nombre:user.nombre,correo:user.email,rol:user.rol||"Modelo",costo_minuto:60,country:socialState.country,flag:socialState.flag,lang:socialState.lang,ultima_transmision:new Date().toISOString()};
-      if(fotoData)payload.foto=fotoData;
-      db.collection("Usuarios").doc(user.uid).set(payload,{merge:true}).catch(()=>{});
+      if(!user||!db||!auth.currentUser)return;
+      const uid=auth.currentUser.uid;
+      const uPayload={en_vivo:true,nombre:user.nombre,costo_minuto:60,country:socialState.country,flag:socialState.flag,lang:socialState.lang,ultima_transmision:new Date().toISOString()};
+      const mPayload={uid,nombre:user.nombre,en_vivo:true,costo_minuto:60,country:socialState.country,flag:socialState.flag,lang:socialState.lang,ultima_transmision:new Date().toISOString()};
+      if(fotoData){uPayload.foto=fotoData;mPayload.foto=fotoData;}
+      db.collection("Usuarios").doc(uid).set(uPayload,{merge:true}).catch(()=>{});
+      db.collection("Modelos").doc(uid).set(mPayload,{merge:true}).catch(()=>{});
     };
     updateLiveDoc(null);
     setTimeout(()=>{
@@ -237,43 +312,45 @@ function detenerCamaraWeb(){
   $("webcam-placeholder").classList.remove("hidden");
   $("studio-live-hud").classList.add("hidden");
   $("studio-controls").classList.add("hidden");
-  if(user&&db){db.collection("Usuarios").doc(user.uid).set({en_vivo:false},{merge:true}).catch(()=>{});}
+  if(user&&db&&auth&&auth.currentUser){
+    const uid=auth.currentUser.uid;
+    db.collection("Usuarios").doc(uid).set({en_vivo:false},{merge:true}).catch(()=>{});
+    db.collection("Modelos").doc(uid).set({en_vivo:false},{merge:true}).catch(()=>{});
+  }
   alertar("Transmisión finalizada.");
 }
 
 function escucharModelosEnVivo(){
   if(!db){renderModelos();return;}
-  db.collection("Usuarios").onSnapshot(snap=>{
+  db.collection("Modelos").onSnapshot(snap=>{
     const models=[];const lives=[];
     snap.forEach(d=>{
       const dt=d.data();
-      if(isModel(dt.rol)||dt.en_vivo){
-        const pic=dt.foto||DEFAULT_STAGE_SVG;
-        const obj={
-          id:d.id,
-          n:dt.nombre||(dt.correo?dt.correo.split("@")[0]:"Streamer"),
-          c:dt.costo_minuto||60,
-          tag:dt.en_vivo?"🔴 EN VIVO":"💄 STREAMER",
-          v:dt.en_vivo?"En vivo":"Offline",
-          s:"5.0",
-          country:dt.country||"Venezuela",
-          flag:dt.flag||"🇻🇪",
-          city:dt.city||"En línea",
-          lang:dt.lang||"Español",
-          lv:"Lv"+Math.max(1,Math.floor((dt.tokens_ganados||0)/100)+1),
-          age:dt.age||22,
-          likes:dt.likes||0,
-          en_vivo:!!dt.en_vivo,
-          img:pic,
-          alt:pic,
-          album:[pic],
-          msg:"¡Hola! Bienvenido a mi sala en vivo en CamChat 💕",
-          d:dt.en_vivo?"Transmisión en directo real":"Modelo registrada en CamChat",
-          bio:dt.bio||"Streamer oficial en CamChat LIVE. ¡Entra a mi sala o envíame un mensaje!"
-        };
-        models.push(obj);
-        if(dt.en_vivo)lives.push({id:d.id,nombre:obj.n,costo:obj.c,foto:pic});
-      }
+      const pic=dt.foto||DEFAULT_STAGE_SVG;
+      const obj={
+        id:d.id,
+        n:escHtml(dt.nombre||"Streamer"),
+        c:dt.costo_minuto||60,
+        tag:dt.en_vivo?"🔴 EN VIVO":"💄 STREAMER",
+        v:dt.en_vivo?"En vivo":"Offline",
+        s:"5.0",
+        country:dt.country||"Venezuela",
+        flag:dt.flag||"🇻🇪",
+        city:dt.city||"En línea",
+        lang:dt.lang||"Español",
+        lv:dt.lv||"Lv1",
+        age:dt.age||22,
+        likes:dt.likes||0,
+        en_vivo:!!dt.en_vivo,
+        img:pic,
+        alt:pic,
+        album:[pic],
+        msg:"¡Hola! Bienvenido a mi sala en vivo en CamChat 💕",
+        d:dt.en_vivo?"Transmisión en directo real":"Modelo registrada en CamChat",
+        bio:escHtml(dt.bio||"Streamer oficial en CamChat LIVE. ¡Entra a mi sala o envíame un mensaje!")
+      };
+      models.push(obj);
+      if(dt.en_vivo)lives.push({id:d.id,nombre:obj.n,costo:obj.c,foto:pic});
     });
     models.sort((a,b)=>(b.en_vivo?1:0)-(a.en_vivo?1:0));
     M=models;
@@ -355,17 +432,28 @@ function copiarBilleteraBEP20(){
   }
 }
 
-function recargarPaqueteBEP20(usd,tokens){
-  if(!user){cerrarModalBEP20();mostrarModalAuth("login");return;}
-  user.tokens_balance=(user.tokens_balance||0)+tokens;
-  streamTimerSecs=600;
-  localStorage.setItem("cam_u",JSON.stringify(user));
-  updateUI(user);
-  if($("chat-tokens-val"))$("chat-tokens-val").textContent=user.tokens_balance;
-  if($("stream-time-expired"))$("stream-time-expired").classList.add("hidden");
-  if(db)db.collection("Usuarios").doc(user.uid).set({tokens_balance:user.tokens_balance,ultima_recarga_usd:usd},{merge:true}).catch(()=>{});
-  cerrarModalBEP20();
-  alertar("✅ Paquete $"+usd+" USDT acreditado: +"+tokens+" Tokens VIP.");
+async function recargarPaqueteBEP20(usd,tokens){
+  if(!user||!auth||!auth.currentUser){cerrarModalBEP20();mostrarModalAuth("login");return;}
+  const txHash=($("bep20-txid")?$("bep20-txid").value.trim():"")||"Pendiente por confirmar";
+  try{
+    if(db){
+      await db.collection("Recargas").add({
+        uid:auth.currentUser.uid,
+        correo:user.email,
+        nombre:user.nombre||user.email,
+        usd:usd,
+        tokens:tokens,
+        txHash:txHash,
+        estado:"pendiente",
+        fecha:new Date().toISOString()
+      });
+    }
+    if($("bep20-txid"))$("bep20-txid").value="";
+    cerrarModalBEP20();
+    alertar("📩 Solicitud de $"+usd+" USDT ("+tokens+" Tokens) enviada. Se acreditará al verificar tu pago BEP-20.");
+  }catch(e){
+    alertar("No se pudo enviar la solicitud: "+e.message);
+  }
 }
 
 /* MODAL DESCARGAR APK */
@@ -458,8 +546,8 @@ function mostrarToastRegalo(emisor,modelo,regalo,tokens){
 }
 
 /* ENVIAR REGALOS TIERNOS & KIT SEXUAL */
-function enviarRegaloEspecial(tipo,precioUsd,nombreRegalo){
-  if(!user){mostrarModalAuth("login");return;}
+async function enviarRegaloEspecial(tipo,precioUsd,nombreRegalo){
+  if(!user||!auth||!auth.currentUser){mostrarModalAuth("login");return;}
   const tokensCosto=precioUsd*10;
   const isAdm=isAdmin(user.email,user.rol);
   if(!isAdm&&(user.tokens_balance||0)<tokensCosto){
@@ -467,11 +555,16 @@ function enviarRegaloEspecial(tipo,precioUsd,nombreRegalo){
     mostrarModalBEP20();
     return;
   }
+  const newBalance=isAdm?(user.tokens_balance||0):Math.max(0,(user.tokens_balance||0)-tokensCosto);
   if(!isAdm){
-    user.tokens_balance-=tokensCosto;
-    localStorage.setItem("cam_u",JSON.stringify(user));
-    updateUI(user);
-    if(db)db.collection("Usuarios").doc(user.uid).update({tokens_balance:user.tokens_balance}).catch(()=>{});
+    try{
+      if(db)await db.collection("Usuarios").doc(auth.currentUser.uid).update({tokens_balance:newBalance});
+      user.tokens_balance=newBalance;
+      updateUI(user);
+    }catch(e){
+      alertar("No se pudo procesar el saldo. Verifica tu sesión.");
+      return;
+    }
   }
   $("chat-tokens-val").textContent=user.tokens_balance||0;
   reproducirSonidoRegalo();
@@ -484,15 +577,11 @@ function enviarRegaloEspecial(tipo,precioUsd,nombreRegalo){
   const modeloNombre=curShow?curShow.n:"Modelo VIP";
   mostrarToastRegalo(user.nombre||"VIP",modeloNombre,nombreRegalo,tokensCosto);
 
-  if(curShow&&curShow.isReal&&curShow.id&&db){
-    db.collection("Usuarios").doc(curShow.id).get().then(snap=>{
-      const g=(snap.exists&&snap.data().tokens_ganados)||0;
-      db.collection("Usuarios").doc(curShow.id).set({tokens_ganados:g+tokensCosto},{merge:true}).catch(()=>{});
-    }).catch(()=>{});
-  }
   if(db){
     db.collection("Regalos").add({
+      emisorUid:auth.currentUser.uid,
       emisor:user.nombre||user.email,
+      modeloId:(curShow&&curShow.id)||"",
       modelo:modeloNombre,
       regalo:nombreRegalo,
       tokens:tokensCosto,
@@ -503,11 +592,11 @@ function enviarRegaloEspecial(tipo,precioUsd,nombreRegalo){
   const feed=$("panel-feed-regalos");
   if(feed){
     if(feed.textContent.includes("aparecerán aquí"))feed.innerHTML="";
-    feed.insertAdjacentHTML("afterbegin",'<div class="bg-zinc-900/90 border border-pink-500/30 p-2 rounded-xl flex justify-between items-center"><div><span class="font-bold text-pink-300">'+(user.nombre||"Usuario")+'</span> → <span class="font-bold text-white">'+modeloNombre+'</span> <span class="text-amber-300">('+nombreRegalo+')</span></div><span class="font-mono font-black text-amber-400">🪙 '+tokensCosto+'</span></div>');
+    feed.insertAdjacentHTML("afterbegin",'<div class="bg-zinc-900/90 border border-pink-500/30 p-2 rounded-xl flex justify-between items-center"><div><span class="font-bold text-pink-300">'+escHtml(user.nombre||"Usuario")+'</span> → <span class="font-bold text-white">'+escHtml(modeloNombre)+'</span> <span class="text-amber-300">('+escHtml(nombreRegalo)+')</span></div><span class="font-mono font-black text-amber-400">🪙 '+tokensCosto+'</span></div>');
   }
 
   const chat=$("stream-chat-messages");
-  chat.innerHTML+='<div class="bg-amber-950/70 border border-amber-500/40 p-2 rounded-xl text-amber-200 text-[11px]"><div class="font-bold text-amber-400 text-[10px]">🎁 Regalo Enviado</div>'+nombreRegalo+' • 🪙 '+tokensCosto+' Tokens</div>';
+  chat.innerHTML+='<div class="bg-amber-950/70 border border-amber-500/40 p-2 rounded-xl text-amber-200 text-[11px]"><div class="font-bold text-amber-400 text-[10px]">🎁 Regalo Enviado</div>'+escHtml(nombreRegalo)+' • 🪙 '+tokensCosto+' Tokens</div>';
   chat.scrollTop=chat.scrollHeight;
   setTimeout(()=>{
     let resp="¡Qué detalle tan hermoso mi rey! Me encantas 💕";
@@ -515,7 +604,7 @@ function enviarRegaloEspecial(tipo,precioUsd,nombreRegalo){
     else if(tipo==="babydoll")resp="¡Me encanta este baby doll! Voy a modelarlo solo para ti 😘👗";
     else if(tipo==="latigo")resp="Mmm qué travieso eres... vamos a jugar fuerte esta noche 🖤🔥";
     else if(tipo==="mascara")resp="¡Misterio y seducción total contigo mi rey! 🎭✨";
-    chat.innerHTML+='<div class="bg-pink-950/70 border border-pink-500/40 p-2 rounded-xl text-pink-100"><div class="font-bold text-pink-400 text-[10px]">💖 '+modeloNombre+'</div><div>'+resp+'</div></div>';
+    chat.innerHTML+='<div class="bg-pink-950/70 border border-pink-500/40 p-2 rounded-xl text-pink-100"><div class="font-bold text-pink-400 text-[10px]">💖 '+escHtml(modeloNombre)+'</div><div>'+resp+'</div></div>';
     chat.scrollTop=chat.scrollHeight;
   },900);
 }
@@ -540,28 +629,42 @@ function responderChatInteligente(raw){
 function enviarMensajeChat(e){
   e.preventDefault();const inp=$("stream-chat-input");const txt=inp.value.trim();if(!txt)return;
   const chat=$("stream-chat-messages");
-  chat.innerHTML+='<div class="bg-zinc-900 border border-zinc-800 p-2 rounded-xl text-zinc-200"><div class="font-bold text-zinc-400 text-[10px]">'+(user?user.nombre:"Tú")+'</div><div>'+txt+'</div></div>';
+  chat.innerHTML+='<div class="bg-zinc-900 border border-zinc-800 p-2 rounded-xl text-zinc-200"><div class="font-bold text-zinc-400 text-[10px]">'+escHtml(user?user.nombre:"Tú")+'</div><div>'+escHtml(txt)+'</div></div>';
   inp.value="";chat.scrollTop=chat.scrollHeight;
   setTimeout(()=>{
     const rep=responderChatInteligente(txt);
-    chat.innerHTML+='<div class="bg-pink-950/70 border border-pink-500/40 p-2 rounded-xl text-pink-100"><div class="font-bold text-pink-400 text-[10px]">💖 '+(curShow?curShow.n:"Host")+'</div><div>'+rep+'</div></div>';
+    chat.innerHTML+='<div class="bg-pink-950/70 border border-pink-500/40 p-2 rounded-xl text-pink-100"><div class="font-bold text-pink-400 text-[10px]">💖 '+escHtml(curShow?curShow.n:"Host")+'</div><div>'+escHtml(rep)+'</div></div>';
     chat.scrollTop=chat.scrollHeight;
   },1000);
 }
 
 function recargarBonoGratis(){
   if(!user){mostrarModalAuth("login");return;}
-  user.tokens_balance=(user.tokens_balance||0)+100;
-  localStorage.setItem("cam_u",JSON.stringify(user));
-  updateUI(user);
-  if(db)db.collection("Usuarios").doc(user.uid).update({tokens_balance:user.tokens_balance}).catch(()=>{});
-  alertar("🎁 +100 Tokens Bono sumados a tu cuenta.");
+  abrirModalMisiones();
+  alertar("🎁 Cada cuenta nueva recibe 100 Tokens de bienvenida. Completa misiones para subir de nivel VIP.");
+}
+
+function iniciarEscuchaPropinasModelo(){
+  if(!db||!user||!auth||!auth.currentUser)return;
+  if(unsubModelGifts)unsubModelGifts();
+  unsubModelGifts=db.collection("Regalos").where("modeloId","==",auth.currentUser.uid).onSnapshot(snap=>{
+    let total=0;const list=[];
+    snap.forEach(d=>{const r=d.data();total+=(r.tokens||0);list.push(r);});
+    if($("studio-tokens-earned"))$("studio-tokens-earned").textContent=total;
+    if($("model-badge-tokens"))$("model-badge-tokens").textContent=total;
+    if($("model-badge-usd"))$("model-badge-usd").textContent="$"+(total*0.1).toFixed(1)+" USD";
+    const box=$("studio-tips-list");
+    if(box&&list.length){
+      box.innerHTML=list.map(r=>'<div class="bg-zinc-900 border border-pink-500/30 p-2 rounded-xl flex justify-between"><span><b class="text-pink-300">'+escHtml(r.emisor)+'</b> • '+escHtml(r.regalo)+'</span><b class="text-amber-300 font-mono">🪙 '+r.tokens+'</b></div>').join("");
+    }
+  },()=>{});
 }
 
 function iniciarEscuchaUsuariosAdmin(){
   renderPanelSalas();
-  if(!db)return;
-  db.collection("Usuarios").onSnapshot(snap=>{
+  if(!db||!user||!isAdmin(user.email,user.rol)||!auth||!auth.currentUser)return;
+  if(unsubAdminUsers)unsubAdminUsers();
+  unsubAdminUsers=db.collection("Usuarios").onSnapshot(snap=>{
     let docs=[];snap.forEach(d=>docs.push({id:d.id,...d.data()}));
     let tok=0,espec=[],mods=[];
     docs.forEach(u=>{
@@ -579,7 +682,7 @@ function iniciarEscuchaUsuariosAdmin(){
     if(tbE){
       tbE.innerHTML=espec.length?espec.map(u=>{
         const isK=isAdmin(u.correo,u.rol);
-        return '<tr class="hover:bg-zinc-800/40"><td class="py-2 px-2 font-bold text-white">'+(u.nombre||"Espectador")+'</td><td class="py-2 px-2 text-[10px] text-zinc-400 font-mono">'+(u.correo||"-")+'</td><td class="py-2 px-2 text-amber-400 font-mono font-bold">🪙 '+(u.tokens_balance||0)+'</td><td class="py-2 px-2 text-[10px] font-bold '+(isK?"text-amber-400":"text-emerald-400")+'">'+(isK?"👑 Master":"Activo")+'</td><td class="py-2 px-2 text-right"><button onclick="sumarTokensUsuario(\''+u.id+'\',50)" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+50</button></td></tr>';
+        return '<tr class="hover:bg-zinc-800/40"><td class="py-2 px-2 font-bold text-white">'+escHtml(u.nombre||"Espectador")+'</td><td class="py-2 px-2 text-[10px] text-zinc-400 font-mono">'+escHtml(u.correo||"-")+'</td><td class="py-2 px-2 text-amber-400 font-mono font-bold">🪙 '+(u.tokens_balance||0)+'</td><td class="py-2 px-2 text-[10px] font-bold '+(isK?"text-amber-400":"text-emerald-400")+'">'+(isK?"👑 Master":"Activo")+'</td><td class="py-2 px-2 text-right"><button onclick="sumarTokensUsuario(\''+u.id+'\',50)" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+50</button></td></tr>';
       }).join(""):'<tr><td colspan="5" class="py-4 text-center text-zinc-500">No hay espectadores registrados aún.</td></tr>';
     }
 
@@ -588,10 +691,33 @@ function iniciarEscuchaUsuariosAdmin(){
       tbM.innerHTML=mods.length?mods.map(u=>{
         const tg=u.tokens_ganados||0;
         const usd=(tg*0.1).toFixed(2);
-        return '<tr class="hover:bg-zinc-800/40"><td class="py-2 px-2 font-bold text-white">'+(u.nombre||"Modelo")+'</td><td class="py-2 px-2 text-[10px] text-zinc-400 font-mono">'+(u.correo||"-")+'</td><td class="py-2 px-2 text-[10px] font-bold '+(u.en_vivo?"text-red-400":"text-zinc-400")+'">'+(u.en_vivo?"🔴 EN VIVO":"Offline")+'</td><td class="py-2 px-2 text-amber-400 font-mono font-bold">🪙 '+tg+'</td><td class="py-2 px-2 text-emerald-400 font-mono font-bold">$'+usd+'</td><td class="py-2 px-2 text-right"><button onclick="entrarShowReal(\''+u.id+'\',\''+(u.nombre||"Modelo")+'\','+(u.costo_minuto||60)+')" class="bg-pink-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">VER SALA</button></td></tr>';
+        return '<tr class="hover:bg-zinc-800/40"><td class="py-2 px-2 font-bold text-white">'+escHtml(u.nombre||"Modelo")+'</td><td class="py-2 px-2 text-[10px] text-zinc-400 font-mono">'+escHtml(u.correo||"-")+'</td><td class="py-2 px-2 text-[10px] font-bold '+(u.en_vivo?"text-red-400":"text-zinc-400")+'">'+(u.en_vivo?"🔴 EN VIVO":"Offline")+'</td><td class="py-2 px-2 text-amber-400 font-mono font-bold">🪙 '+tg+'</td><td class="py-2 px-2 text-emerald-400 font-mono font-bold">$'+usd+'</td><td class="py-2 px-2 text-right"><button onclick="entrarShowReal(\''+u.id+'\',\''+escHtml(u.nombre||"Modelo")+'\','+(u.costo_minuto||60)+')" class="bg-pink-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">VER SALA</button></td></tr>';
       }).join(""):'<tr><td colspan="6" class="py-4 text-center text-zinc-500">No hay modelos registradas aún.</td></tr>';
     }
   },()=>{});
+
+  if(unsubAdminRecharges)unsubAdminRecharges();
+  unsubAdminRecharges=db.collection("Recargas").where("estado","==","pendiente").onSnapshot(snap=>{
+    const box=$("panel-recargas-pendientes");if(!box)return;
+    const reqs=[];snap.forEach(d=>reqs.push({id:d.id,...d.data()}));
+    box.innerHTML=reqs.length?reqs.map(r=>'<div class="bg-zinc-900 border border-amber-500/40 p-2.5 rounded-xl flex items-center justify-between gap-2"><div><div class="font-bold text-white">'+escHtml(r.nombre||r.correo)+' • $'+r.usd+' USDT (+'+r.tokens+' 🪙)</div><div class="text-[10px] text-zinc-400 font-mono truncate max-w-[200px]">Tx: '+escHtml(r.txHash||"Pendiente")+'</div></div><button onclick="aprobarRecargaBEP20(\''+r.id+'\',\''+r.uid+'\','+r.tokens+')" class="bg-emerald-500 text-zinc-950 font-black px-2.5 py-1 rounded-lg text-[10px] shrink-0">Aprobar</button></div>').join(""):'<div class="text-center text-zinc-500 py-3">Sin solicitudes pendientes.</div>';
+  },()=>{});
+
+  if(unsubAdminGifts)unsubAdminGifts();
+  unsubAdminGifts=db.collection("Regalos").onSnapshot(snap=>{
+    const feed=$("panel-feed-regalos");if(!feed)return;
+    const rows=[];snap.forEach(d=>rows.push(d.data()));
+    feed.innerHTML=rows.length?rows.map(r=>'<div class="bg-zinc-900/90 border border-pink-500/30 p-2 rounded-xl flex justify-between items-center"><div><span class="font-bold text-pink-300">'+escHtml(r.emisor||"Usuario")+'</span> → <span class="font-bold text-white">'+escHtml(r.modelo||"Modelo")+'</span> <span class="text-amber-300">('+escHtml(r.regalo||"Regalo")+')</span></div><span class="font-mono font-black text-amber-400">🪙 '+(r.tokens||0)+'</span></div>').join(""):'<div class="text-center text-zinc-500 py-6">Los regalos enviados por los espectadores a las modelos aparecerán aquí en vivo.</div>';
+  },()=>{});
+}
+
+async function aprobarRecargaBEP20(recId,uid,tokens){
+  if(!db)return;
+  try{
+    await sumarTokensUsuario(uid,tokens);
+    await db.collection("Recargas").doc(recId).update({estado:"aprobada",aprobado_en:new Date().toISOString()});
+    alertar("✅ Recarga BEP-20 aprobada y acreditada.");
+  }catch(e){alertar("Error al aprobar recarga: "+e.message);}
 }
 
 async function sumarTokensUsuario(uid,c){
@@ -662,10 +788,11 @@ function abrirCrearSalaFiesta(){
 }
 function crearSalaFiestaSubmit(e){
   e.preventDefault();
+  if(!user||!auth||!auth.currentUser){mostrarModalAuth("login");return;}
   const title=$("new-party-title").value.trim()||"Fiesta VIP";
   const country=$("new-party-country").value;
   const flags={Venezuela:"🇻🇪",Colombia:"🇨🇴",Argentina:"🇦🇷",Brasil:"🇧🇷"};
-  const newR={id:"p_"+Date.now(),title,host:user?user.nombre:"Anfitrión",flag:flags[country]||"🌎",country,lang:country==="Brasil"?"Português":"Español",lv:"Lv1",count:1,img:DEFAULT_STAGE_SVG,avatars:[DEFAULT_STAGE_SVG]};
+  const newR={id:"p_"+Date.now(),hostUid:auth.currentUser.uid,title,host:user?user.nombre:"Anfitrión",flag:flags[country]||"🌎",country,lang:country==="Brasil"?"Português":"Español",lv:"Lv1",count:1,img:DEFAULT_STAGE_SVG,avatars:[DEFAULT_STAGE_SVG]};
   partyRooms.unshift(newR);
   if(db)db.collection("SalasFiesta").doc(newR.id).set(newR).catch(()=>{});
   $("modal-crear-fiesta").classList.add("hidden");
@@ -711,14 +838,20 @@ function enviarMensajeParty(e){
   box.innerHTML+='<div class="bg-zinc-900 border border-zinc-800 p-2 rounded-xl text-zinc-200"><b class="text-sky-400">'+(user.nombre||"Tú")+':</b> '+txt+'</div>';
   inp.value="";box.scrollTop=box.scrollHeight;
 }
-function enviarRegaloParty(cost,label){
-  if(!user){mostrarModalAuth("login");return;}
+async function enviarRegaloParty(cost,label){
+  if(!user||!auth||!auth.currentUser){mostrarModalAuth("login");return;}
   const isAdm=isAdmin(user.email,user.rol);
   if(!isAdm&&(user.tokens_balance||0)<cost){alertar("Saldo insuficiente. Recarga con BEP-20.");mostrarModalBEP20();return;}
-  if(!isAdm){user.tokens_balance-=cost;localStorage.setItem("cam_u",JSON.stringify(user));updateUI(user);}
+  if(!isAdm){
+    const nb=Math.max(0,(user.tokens_balance||0)-cost);
+    try{
+      if(db)await db.collection("Usuarios").doc(auth.currentUser.uid).update({tokens_balance:nb});
+      user.tokens_balance=nb;updateUI(user);
+    }catch(e){alertar("Error al descontar saldo.");return;}
+  }
   reproducirSonidoRegalo();
   const box=$("party-chat-messages");
-  box.innerHTML+='<div class="bg-amber-950/70 border border-amber-500/40 p-2 rounded-xl text-amber-200 font-bold">🎁 '+(user.nombre||"VIP")+' envió '+label+' (💎 '+cost+')</div>';
+  box.innerHTML+='<div class="bg-amber-950/70 border border-amber-500/40 p-2 rounded-xl text-amber-200 font-bold">🎁 '+escHtml(user.nombre||"VIP")+' envió '+escHtml(label)+' (💎 '+cost+')</div>';
   box.scrollTop=box.scrollHeight;
 }
 
@@ -865,11 +998,8 @@ function abrirModalMisiones(){
 function reclamarMision(k,pts){
   if(!user){$("modal-misiones").classList.add("hidden");mostrarModalAuth("login");return;}
   socialState.missions[k]=true;socialState.xp+=pts;
-  user.tokens_balance=(user.tokens_balance||0)+pts;
-  localStorage.setItem("cam_u",JSON.stringify(user));
-  if(db)db.collection("Usuarios").doc(user.uid).set({tokens_balance:user.tokens_balance},{merge:true}).catch(()=>{});
   saveSocial();updateUI(user);abrirModalMisiones();
-  alertar("🎉 Misión completada: +"+pts+" Diamantes sumados.");
+  alertar("🎉 Misión completada: +"+pts+" XP VIP sumados a tu nivel.");
 }
 function abrirModalInvitaciones(){
   const code=user?user.uid.slice(0,6).toUpperCase():"VIP";
@@ -883,11 +1013,9 @@ function copiarEnlaceInvitacion(){
 }
 function reclamarBonoInvitacion(){
   if(!user){$("modal-invitaciones").classList.add("hidden");mostrarModalAuth("login");return;}
-  user.tokens_balance=(user.tokens_balance||0)+150;
-  localStorage.setItem("cam_u",JSON.stringify(user));
-  updateUI(user);
+  copiarEnlaceInvitacion();
   $("modal-invitaciones").classList.add("hidden");
-  alertar("💎 +150 Diamantes por invitación acreditados.");
+  alertar("🎁 Comparte tu enlace; al validarse tus invitados el administrador acreditará tus bonos.");
 }
 function showExtraModal(title,html){
   $("extra-modal-title").innerHTML=title;
@@ -949,10 +1077,24 @@ function syncPerfilUI(){
 }
 
 window.addEventListener("DOMContentLoaded",()=>{
+  localStorage.removeItem("cam_u");
   renderModelos();
   renderSalasFiesta();
   syncPerfilUI();
   escucharModelosEnVivo();
-  const s=localStorage.getItem("cam_u");
-  if(s){try{const p=JSON.parse(s);if(p&&p.email)updateUI(p);}catch(e){}}
+  if(auth){
+    auth.onAuthStateChanged(async fbUser=>{
+      if(!fbUser){updateUI(null);return;}
+      const uid=fbUser.uid,em=(fbUser.email||"").toLowerCase(),isAdm=(em===ADMIN.toLowerCase());
+      let d={};
+      if(db){
+        try{
+          const snap=await db.collection("Usuarios").doc(uid).get();
+          if(snap.exists)d=snap.data();
+        }catch(e){}
+      }
+      updateUI({uid,email:em,nombre:d.nombre||fbUser.displayName||em.split("@")[0],rol:isAdm?"Administrador":(d.rol||"Usuario"),tokens_balance:isAdm?99999:(d.tokens_balance??100),tokens_ganados:d.tokens_ganados||0});
+      escucharMiPerfil(uid);
+    });
+  }
 });

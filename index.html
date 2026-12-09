@@ -259,6 +259,10 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
         <div class="font-mono text-xs text-amber-300 break-all select-all bg-black/80 p-2.5 rounded-lg border border-amber-500/40 font-bold">0x29f0f1edd5258ee3b7553bff665df4d1dd811af0</div>
         <button onclick="copiarBilleteraBEP20()" class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black py-2 rounded-xl text-xs shadow flex items-center justify-center gap-2 active:scale-95"><i class="fa-regular fa-copy"></i> Copiar Dirección BEP-20</button>
       </div>
+      <div class="space-y-1.5">
+        <h4 class="text-xs font-bold text-amber-300 flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left"></i> Solicitudes de Recarga BEP-20 Pendientes</h4>
+        <div id="panel-recargas-pendientes" class="space-y-1.5 text-xs"><div class="text-center text-zinc-500 py-3">Sin solicitudes pendientes.</div></div>
+      </div>
     </div>
   </section>
 
@@ -580,11 +584,16 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       <div class="font-mono text-[11px] text-amber-300 break-all select-all bg-black/80 p-2 rounded-lg border border-amber-500/40 font-bold">0x29f0f1edd5258ee3b7553bff665df4d1dd811af0</div>
       <button onclick="copiarBilleteraBEP20()" class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black py-2 rounded-xl text-xs shadow flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-regular fa-copy"></i> Copiar Dirección BEP-20</button>
     </div>
-    <div class="mt-3 grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+    <div class="mt-2.5 text-left">
+      <label class="block text-[10px] text-zinc-300 mb-0.5">Hash / TxID de tu transferencia (opcional)</label>
+      <input type="text" id="bep20-txid" placeholder="0x... (comprobante BSC)" class="inpt">
+    </div>
+    <div class="mt-2.5 grid grid-cols-3 gap-1.5 text-[10px] font-bold">
       <button onclick="recargarPaqueteBEP20(5, 50)" class="bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 p-2 rounded-xl text-amber-300"><div>🪙 50</div><div class="text-[9px] text-zinc-400">$5 USDT</div></button>
       <button onclick="recargarPaqueteBEP20(10, 120)" class="bg-zinc-900 hover:bg-zinc-800 border border-pink-500/40 p-2 rounded-xl text-pink-300"><div>🪙 120</div><div class="text-[9px] text-zinc-400">$10 USDT</div></button>
       <button onclick="recargarPaqueteBEP20(20, 300)" class="bg-gradient-to-br from-amber-500/20 to-pink-500/20 border border-amber-400 p-2 rounded-xl text-white"><div>👑 300</div><div class="text-[9px] text-amber-300">$20 VIP</div></button>
     </div>
+    <p class="text-[9px] text-zinc-400 mt-2">Al seleccionar un paquete envías tu solicitud para acreditación verificada.</p>
   </div>
 </div>
 
@@ -647,12 +656,12 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
     <div id="auth-err" class="hidden mb-2 p-1.5 rounded text-xs bg-red-950 border border-red-500 text-red-200"></div>
     <form id="f-login" onsubmit="procesarLogin(event)" class="space-y-2">
       <div><label class="block text-[10px] text-zinc-300 mb-0.5">Correo</label><input type="email" id="login-email" required placeholder="tu@correo.com" class="inpt"></div>
-      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Contraseña (Opcional)</label><input type="password" id="login-pass" placeholder="••••••••" class="inpt"></div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Contraseña (mín. 6 caracteres)</label><input type="password" id="login-pass" required minlength="6" placeholder="••••••••" class="inpt"></div>
       <button type="submit" class="w-full btn-p py-2 text-xs shadow">Ingresar</button>
-      <button type="button" onclick="loginRapido()" class="w-full bg-zinc-900 text-amber-300 border border-amber-500/40 rounded-xl py-1.5 text-xs font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-bolt text-amber-400"></i> Entrar con 1 Clic (Directo)</button>
+      <button type="button" onclick="recuperarPassword()" class="w-full text-[11px] text-zinc-400 hover:text-pink-300 py-1">¿Olvidaste tu contraseña? Restablecer</button>
     </form>
     <form id="f-reg" onsubmit="procesarReg(event)" class="space-y-2 hidden">
-      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Nombre o Alias Artístico</label><input type="text" id="reg-nom" required placeholder="Ej. Camila Star" class="inpt"></div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Nombre o Alias Artístico</label><input type="text" id="reg-nom" required maxlength="40" placeholder="Ej. Camila Star" class="inpt"></div>
       <div><label class="block text-[10px] text-zinc-300 mb-0.5">Correo</label><input type="email" id="reg-mail" required placeholder="tu@correo.com" class="inpt"></div>
       <div>
         <label class="block text-[10px] text-zinc-300 mb-0.5">Tipo de Cuenta</label>
@@ -661,7 +670,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
           <option value="Modelo">💄 Modelo Streamer (Transmitir en Vivo)</option>
         </select>
       </div>
-      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Contraseña</label><input type="password" id="reg-pw" placeholder="••••••••" class="inpt"></div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Contraseña (mín. 6 caracteres)</label><input type="password" id="reg-pw" required minlength="6" placeholder="Mínimo 6 caracteres" class="inpt"></div>
       <button type="submit" class="w-full btn-p py-2 text-xs shadow">Crear Mi Cuenta</button>
     </form>
   </div>
@@ -859,6 +868,6 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   </div>
 </div>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
