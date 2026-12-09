@@ -1,9 +1,5 @@
-const M=[
-  {n:"Vanessa Vane",c:50,tag:"RED LACE 💋",v:"2.4k",s:4.9,img:"https://images.unsplash.com/photo-1525672716948-1f0bb9c49883?auto=format&fit=crop&w=700&q=85",alt:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85",msg:"¡Hola mi amor! Puse música sensual para los dos... ¿bailamos juntos? 💕",d:"Latina sensual en baby doll y lencería roja pasión."},
-  {n:"Camila Sweet",c:50,tag:"PINK SILK 🌸",v:"1.9k",s:4.8,img:"https://images.unsplash.com/photo-1574539602047-548bf9557352?auto=format&fit=crop&w=700&q=85",alt:"https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=85",msg:"¡Hola cielo! Me estaba cambiando con mi bata de seda... qué rico que llegaste 🥰",d:"Dulzura en babydoll de seda rosada y charlas íntimas."},
-  {n:"Nicole Ross",c:75,tag:"BLACK CORSET 🔥",v:"3.2k",s:5.0,img:"https://images.unsplash.com/photo-1568663521381-33b7c467fda0?auto=format&fit=crop&w=700&q=85",alt:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=85",msg:"Buenas noches querido. La suite VIP está lista para nuestro show privado 🍸",d:"Elegancia pura en corset de encaje negro y miradas seductoras."},
-  {n:"Scarlet Diamond",c:100,tag:"GOLD SATIN 👑",v:"4.5k",s:5.0,img:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=85",alt:"https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=700&q=85",msg:"Bienvenido a mi sala VIP. Esta noche las reglas las pones tú 🔥",d:"Bata de satén dorado, curvas y exclusividad total."}
-];
+let M=[];
+const DEFAULT_STAGE_SVG="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="50%" stop-color="#3b0764"/><stop offset="100%" stop-color="#090a12"/></linearGradient></defs><rect width="400" height="520" fill="url(#g)"/><circle cx="200" cy="210" r="64" fill="rgba(236,72,153,0.18)" stroke="rgba(236,72,153,0.45)" stroke-width="2"/><text x="200" y="226" font-size="48" text-anchor="middle" fill="#f472b6">🎥</text><text x="200" y="315" font-size="18" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#e2e8f0">CamChat LIVE</text></svg>');
 
 const $=(id)=>document.getElementById(id);
 const fConfig={apiKey:"AIzaSyDLVDVzc6w9S68BvL7H_b_95vF9yvIsGgo",authDomain:"camchat-900d6.firebaseapp.com",projectId:"camchat-900d6"};
@@ -31,14 +27,44 @@ function reproducirSonidoRegalo(){
   }catch(e){}
 }
 
+let subTabDesc="descubrir",subTabFiesta="fiesta",subTabParaTi="parati",reelIdx=0,curPerfilIdx=0,curParty=null,curDMId=null;
+let partyRooms=[];
+const AI_IDS=["vanessa","camila","nicole","scarlet"];
+let socialState=JSON.parse(localStorage.getItem("cam_social")||"null")||{following:[],missions:{checkin:false,visit:false,gift:false},xp:0,country:"Venezuela",flag:"🇻🇪",lang:"Español",dms:{}};
+socialState.following=(socialState.following||[]).filter(id=>!AI_IDS.includes(id));
+AI_IDS.forEach(id=>{if(socialState.dms)delete socialState.dms[id];});
+function saveSocial(){localStorage.setItem("cam_social",JSON.stringify(socialState));syncPerfilUI();}
+
 function renderModelos(){
   const g=$("grid-modelos");if(!g)return;
-  let html="";
-  if(liveRealModels.length>0){
-    html+=liveRealModels.map(m=>'<div class="mcard border-pink-500 shadow-lg shadow-pink-900/30"><div class="relative aspect-[3/4] bg-zinc-950 flex items-center justify-center overflow-hidden"><img src="'+(m.foto||'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85')+'" class="w-full h-full object-cover live-motion"><div class="absolute inset-0 bg-gradient-to-t from-[#111320] via-transparent to-black/30"></div><div class="absolute top-2 left-2 flex items-center gap-1"><span class="bg-red-600 text-white font-black text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-white ldot"></span> STREAM REAL</span></div><div class="absolute top-2 right-2 bg-zinc-900/90 border border-amber-500/50 text-amber-300 text-[9px] font-bold px-1.5 py-0.5 rounded-full">🪙 '+(m.costo||60)+'/m</div><div class="absolute bottom-2 left-2"><span class="bg-gradient-to-r from-red-600 to-pink-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded shadow">🔴 EN VIVO AHORA</span></div></div><div class="p-2 space-y-1.5 flex-1 flex flex-col justify-between"><div><div class="flex justify-between items-center"><h3 class="font-bold text-xs text-white">'+(m.nombre||'Modelo Real')+'</h3><span class="text-[10px] text-amber-400 font-bold">⭐ 5.0</span></div><p class="text-[9px] text-pink-300 line-clamp-1 font-semibold">Transmisión en directo real</p></div><button onclick="entrarShowReal(\''+m.id+'\',\''+(m.nombre||'Modelo')+'\','+(m.costo||60)+')" class="w-full bg-gradient-to-r from-red-600 to-rose-600 text-white font-black py-1.5 text-xs shadow rounded-xl active:scale-95"><i class="fa-solid fa-play text-[8px]"></i> ENTRAR EN VIVO</button></div></div>').join("");
+  const fLang=($("filtro-idioma")?$("filtro-idioma").value:"all");
+  const fPais=($("filtro-pais")?$("filtro-pais").value:"all");
+  const list=M.map((m,i)=>({...m,idx:i})).filter(m=>{
+    if(fLang!=="all"&&m.lang!==fLang)return false;
+    if(fPais!=="all"&&m.country!==fPais)return false;
+    if(subTabDesc==="amigos"&&!socialState.following.includes(m.id))return false;
+    if(subTabDesc==="cerca"&&m.country!=="Venezuela"&&m.country!=="Colombia")return false;
+    return true;
+  });
+  if(list.length===0){
+    const hasFilters=(fLang!=="all"||fPais!=="all"||subTabDesc!=="descubrir");
+    g.innerHTML='<div class="col-span-2 md:col-span-4 text-center py-10 px-4 bg-[#111320] rounded-2xl border border-pink-500/30 space-y-3">'+
+      '<div class="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-500/40 text-pink-400 mx-auto flex items-center justify-center text-xl"><i class="fa-solid fa-video"></i></div>'+
+      '<div><h3 class="text-sm font-black text-white">'+(hasFilters?'No hay modelos con este filtro':'Aún no hay modelos conectadas en vivo')+'</h3>'+
+      '<p class="text-[11px] text-zinc-400 mt-1 max-w-sm mx-auto">'+(hasFilters?'Prueba cambiando el idioma o país para ver a las streamers disponibles.':'Aquí solo aparecen modelos y streamers reales registradas en la plataforma.')+'</p></div>'+
+      '<div class="flex flex-wrap justify-center gap-2">'+
+        (hasFilters?'<button onclick="$(\'filtro-idioma\').value=\'all\';$(\'filtro-pais\').value=\'all\';cambiarSubTabDescubrir(\'descubrir\')" class="bg-zinc-800 text-white font-bold px-3 py-1.5 rounded-xl text-xs">Ver todas</button>':'')+
+        '<button onclick="mostrarModalAuth(\'reg\')" class="btn-p px-3.5 py-2 text-xs shadow">💄 Registrarme como Modelo</button>'+
+        '<button onclick="abrirStudioModelo()" class="bg-zinc-900 border border-pink-500/40 text-pink-300 font-bold px-3.5 py-2 rounded-xl text-xs">🎥 Activar mi Cámara</button>'+
+      '</div></div>';
+  }else{
+    g.innerHTML=list.map(m=>{
+      const statusBadge=m.en_vivo
+        ?'<span class="bg-red-600 text-white font-black text-[8px] px-1.5 py-0.5 rounded-full flex items-center gap-1 shrink-0"><span class="w-1 h-1 rounded-full bg-white ldot"></span> EN VIVO</span>'
+        :'<span class="bg-zinc-800/90 text-zinc-200 font-bold text-[8px] px-1.5 py-0.5 rounded-full shrink-0">💄 MODELO</span>';
+      return '<div class="mcard '+(m.en_vivo?'border-pink-500 shadow-lg shadow-pink-900/30':'')+'"><div onclick="abrirPerfilCreadora('+m.idx+')" class="cursor-pointer relative aspect-[3/4] bg-zinc-950 overflow-hidden"><img src="'+m.img+'" onerror="this.onerror=null;this.src=DEFAULT_STAGE_SVG" class="w-full h-full object-cover '+(m.en_vivo?'live-motion':'')+'"><div class="absolute inset-0 bg-gradient-to-t from-[#111320] via-transparent to-black/30"></div><div class="absolute top-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1">'+statusBadge+'<span class="bg-zinc-900/90 border border-amber-500/50 text-amber-300 text-[8px] font-bold px-1.5 py-0.5 rounded-full shrink-0">💎 '+m.c+'/m</span></div><div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1"><span class="bg-black/75 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full truncate">'+m.flag+' '+m.lang+'</span><span class="bg-purple-600/90 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full shrink-0">'+m.lv+'</span></div></div><div class="p-2 space-y-1.5 flex-1 flex flex-col justify-between"><div onclick="abrirPerfilCreadora('+m.idx+')" class="cursor-pointer"><div class="flex justify-between items-center"><h3 class="font-bold text-xs text-white truncate">'+m.n+'</h3><span class="text-[9px] text-amber-400 font-bold shrink-0">⭐ '+m.s+'</span></div><p class="text-[9px] text-zinc-400 line-clamp-1">'+m.d+'</p></div><button onclick="abrirShow('+m.idx+')" class="w-full btn-p py-1.5 text-[11px] shadow active:scale-95 flex items-center justify-center gap-1"><i class="fa-solid fa-video text-[9px]"></i> '+(m.en_vivo?'ENTRAR AL SHOW':'VER SALA')+'</button></div></div>';
+    }).join("");
   }
-  html+=M.map((m,i)=>'<div class="mcard"><div class="relative aspect-[3/4] bg-zinc-950 overflow-hidden"><img src="'+m.img+'" onerror="this.onerror=null;this.src=\''+m.alt+'\'" class="w-full h-full object-cover live-motion"><div class="absolute inset-0 bg-gradient-to-t from-[#111320] via-transparent to-black/30"></div><div class="absolute top-2 left-2 flex items-center gap-1"><span class="bg-red-600 text-white font-black text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-white ldot"></span> EN VIVO</span><span class="bg-black/60 text-zinc-300 text-[9px] px-1.5 py-0.5 rounded-full">👁️ '+m.v+'</span></div><div class="absolute top-2 right-2 bg-zinc-900/90 border border-amber-500/50 text-amber-300 text-[9px] font-bold px-1.5 py-0.5 rounded-full">🪙 '+m.c+'/m</div><div class="absolute bottom-2 left-2"><span class="bg-pink-950 text-pink-300 border border-pink-500/40 text-[8px] font-bold px-1.5 py-0.5 rounded">'+m.tag+'</span></div></div><div class="p-2 space-y-1.5 flex-1 flex flex-col justify-between"><div><div class="flex justify-between items-center"><h3 class="font-bold text-xs text-white">'+m.n+'</h3><span class="text-[10px] text-amber-400 font-bold">⭐ '+m.s+'</span></div><p class="text-[9px] text-zinc-400 line-clamp-1">'+m.d+'</p></div><button onclick="abrirShow('+i+')" class="w-full btn-p py-1.5 text-xs shadow active:scale-95"><i class="fa-solid fa-play text-[8px]"></i> ENTRAR AL SHOW</button></div></div>').join("");
-  g.innerHTML=html;
   renderPanelSalas();
 }
 
@@ -78,14 +104,21 @@ function updateUI(u){
   }else{
     aBanner.classList.add("hidden");mBanner.classList.add("hidden");
   }
+  syncPerfilUI();
 }
 
 function cerrarSesion(){if(mediaStream)detenerCamaraWeb();if(auth)auth.signOut().catch(()=>{});localStorage.removeItem("cam_u");updateUI(null);cambiarVista("modelos");alertar("Sesión cerrada.");}
 function cambiarVista(v){
-  const isAdminView=(v==="admin");
-  $("vista-modelos").classList.toggle("hidden",isAdminView);
-  $("vista-admin").classList.toggle("hidden",!isAdminView);
-  if(isAdminView)iniciarEscuchaUsuariosAdmin();
+  const views={modelos:$("vista-modelos"),fiesta:$("vista-fiesta"),parati:$("vista-parati"),perfil:$("vista-perfil"),admin:$("vista-admin")};
+  Object.keys(views).forEach(k=>{if(views[k])views[k].classList.toggle("hidden",k!==v);});
+  ['modelos','fiesta','parati','perfil'].forEach(k=>{
+    const b=$("bnav-"+k);
+    if(b)b.className=(k===v)?"relative flex flex-col items-center gap-0.5 text-sky-400":"relative flex flex-col items-center gap-0.5 text-zinc-400 hover:text-white";
+  });
+  if(v==="admin")iniciarEscuchaUsuariosAdmin();
+  if(v==="fiesta")renderSalasFiesta();
+  if(v==="parati")renderParaTi();
+  if(v==="perfil")syncPerfilUI();
 }
 
 function cambiarSubTabPanel(t){
@@ -102,12 +135,11 @@ function cambiarSubTabPanel(t){
 
 function renderPanelSalas(){
   const g=$("panel-grid-salas");if(!g)return;
-  let html="";
-  if(liveRealModels.length>0){
-    html+=liveRealModels.map(m=>'<div class="bg-[#121422] border border-rose-500/60 rounded-xl overflow-hidden p-2.5 flex flex-col justify-between"><div class="relative aspect-video rounded-lg overflow-hidden bg-black mb-2"><img src="'+(m.foto||'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85')+'" class="w-full h-full object-cover"><span class="absolute top-1.5 left-1.5 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white ldot"></span> EN VIVO</span></div><div class="mb-2"><div class="font-black text-xs text-white">'+m.nombre+'</div><div class="text-[10px] text-pink-300">Sala Real WebCam</div></div><button onclick="entrarShowReal(\''+m.id+'\',\''+m.nombre+'\','+(m.costo||60)+')" class="w-full bg-gradient-to-r from-red-600 to-rose-600 text-white font-black py-1.5 rounded-lg text-xs shadow flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-eye"></i> VER SALA</button></div>').join("");
+  if(M.length===0){
+    g.innerHTML='<div class="col-span-full text-center py-6 bg-[#121422] border border-zinc-800 rounded-xl text-xs text-zinc-400">No hay modelos registradas o transmitiendo en este momento.</div>';
+    return;
   }
-  html+=M.map((m,i)=>'<div class="bg-[#121422] border border-pink-500/30 rounded-xl overflow-hidden p-2.5 flex flex-col justify-between"><div class="relative aspect-video rounded-lg overflow-hidden bg-black mb-2"><img src="'+m.img+'" onerror="this.src=\''+m.alt+'\'" class="w-full h-full object-cover"><span class="absolute top-1.5 left-1.5 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white ldot"></span> SALA VIP</span><span class="absolute bottom-1.5 right-1.5 bg-black/70 text-amber-300 font-mono text-[9px] px-1 rounded">🪙 '+m.c+'/m</span></div><div class="mb-2"><div class="font-black text-xs text-white">'+m.n+'</div><div class="text-[10px] text-zinc-400">'+m.tag+'</div></div><button onclick="abrirShow('+i+')" class="w-full btn-p py-1.5 rounded-lg text-xs shadow flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-eye"></i> VER SALA</button></div>').join("");
-  g.innerHTML=html;
+  g.innerHTML=M.map((m,i)=>'<div class="bg-[#121422] border '+(m.en_vivo?'border-rose-500/60':'border-pink-500/30')+' rounded-xl overflow-hidden p-2.5 flex flex-col justify-between"><div class="relative aspect-video rounded-lg overflow-hidden bg-black mb-2"><img src="'+m.img+'" onerror="this.src=DEFAULT_STAGE_SVG" class="w-full h-full object-cover">'+(m.en_vivo?'<span class="absolute top-1.5 left-1.5 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white ldot"></span> EN VIVO</span>':'<span class="absolute top-1.5 left-1.5 bg-zinc-800 text-zinc-200 text-[8px] font-bold px-1.5 py-0.5 rounded-full">Offline</span>')+'<span class="absolute bottom-1.5 right-1.5 bg-black/70 text-amber-300 font-mono text-[9px] px-1 rounded">🪙 '+m.c+'/m</span></div><div class="mb-2"><div class="font-black text-xs text-white">'+m.n+'</div><div class="text-[10px] text-zinc-400">'+m.flag+' '+m.country+'</div></div><button onclick="abrirShow('+i+')" class="w-full '+(m.en_vivo?'bg-gradient-to-r from-red-600 to-rose-600 text-white font-black':'btn-p')+' py-1.5 rounded-lg text-xs shadow flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-eye"></i> VER SALA</button></div>').join("");
 }
 
 function mostrarModalAuth(tab){$("auth-err").classList.add("hidden");$("modal-auth").classList.remove("hidden");$("modal-auth").classList.add("flex");tabAuth(tab);}
@@ -177,12 +209,24 @@ async function iniciarCamaraWeb(){
     $("webcam-placeholder").classList.add("hidden");
     $("studio-live-hud").classList.remove("hidden");
     $("studio-controls").classList.remove("hidden");
-    if(user&&db){
-      db.collection("Usuarios").doc(user.uid).set({en_vivo:true,nombre:user.nombre,correo:user.email,costo_minuto:60,ultima_transmision:new Date().toISOString()},{merge:true}).catch(()=>{});
-    }
+    const updateLiveDoc=(fotoData)=>{
+      if(!user||!db)return;
+      const payload={en_vivo:true,nombre:user.nombre,correo:user.email,rol:user.rol||"Modelo",costo_minuto:60,country:socialState.country,flag:socialState.flag,lang:socialState.lang,ultima_transmision:new Date().toISOString()};
+      if(fotoData)payload.foto=fotoData;
+      db.collection("Usuarios").doc(user.uid).set(payload,{merge:true}).catch(()=>{});
+    };
+    updateLiveDoc(null);
+    setTimeout(()=>{
+      try{
+        if(!vid||!vid.videoWidth)return;
+        const c=document.createElement("canvas");c.width=360;c.height=480;
+        c.getContext("2d").drawImage(vid,0,0,c.width,c.height);
+        updateLiveDoc(c.toDataURL("image/jpeg",0.55));
+      }catch(e){}
+    },1200);
     alertar("🔴 ¡Cámara activada! Tu sala está EN VIVO en CamChat.");
     studioInterval=setInterval(()=>{
-      const v=Math.floor(2+Math.random()*6);
+      const v=Math.floor(1+Math.random()*4);
       $("studio-viewers-count").textContent=v;
     },5000);
   }catch(err){alertar("Error al activar cámara: "+err.message);}
@@ -198,27 +242,64 @@ function detenerCamaraWeb(){
 }
 
 function escucharModelosEnVivo(){
-  if(!db)return;
-  db.collection("Usuarios").where("en_vivo","==",true).onSnapshot(snap=>{
-    let list=[];
+  if(!db){renderModelos();return;}
+  db.collection("Usuarios").onSnapshot(snap=>{
+    const models=[];const lives=[];
     snap.forEach(d=>{
       const dt=d.data();
-      list.push({id:d.id,nombre:dt.nombre||dt.correo||"Streamer Real",costo:dt.costo_minuto||60,foto:dt.foto||"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85"});
+      if(isModel(dt.rol)||dt.en_vivo){
+        const pic=dt.foto||DEFAULT_STAGE_SVG;
+        const obj={
+          id:d.id,
+          n:dt.nombre||(dt.correo?dt.correo.split("@")[0]:"Streamer"),
+          c:dt.costo_minuto||60,
+          tag:dt.en_vivo?"🔴 EN VIVO":"💄 STREAMER",
+          v:dt.en_vivo?"En vivo":"Offline",
+          s:"5.0",
+          country:dt.country||"Venezuela",
+          flag:dt.flag||"🇻🇪",
+          city:dt.city||"En línea",
+          lang:dt.lang||"Español",
+          lv:"Lv"+Math.max(1,Math.floor((dt.tokens_ganados||0)/100)+1),
+          age:dt.age||22,
+          likes:dt.likes||0,
+          en_vivo:!!dt.en_vivo,
+          img:pic,
+          alt:pic,
+          album:[pic],
+          msg:"¡Hola! Bienvenido a mi sala en vivo en CamChat 💕",
+          d:dt.en_vivo?"Transmisión en directo real":"Modelo registrada en CamChat",
+          bio:dt.bio||"Streamer oficial en CamChat LIVE. ¡Entra a mi sala o envíame un mensaje!"
+        };
+        models.push(obj);
+        if(dt.en_vivo)lives.push({id:d.id,nombre:obj.n,costo:obj.c,foto:pic});
+      }
     });
-    liveRealModels=list;
-    $("stat-salas-activas").textContent=4+liveRealModels.length;
+    models.sort((a,b)=>(b.en_vivo?1:0)-(a.en_vivo?1:0));
+    M=models;
+    liveRealModels=lives;
+    if($("stat-salas-activas"))$("stat-salas-activas").textContent=liveRealModels.length;
     renderModelos();
+    renderParaTi();
+  },()=>{renderModelos();});
+  db.collection("SalasFiesta").onSnapshot(snap=>{
+    const rooms=[];
+    snap.forEach(d=>rooms.push({id:d.id,...d.data()}));
+    partyRooms=rooms;
+    renderSalasFiesta();
   },()=>{});
 }
 
-function entrarShowReal(id,nom,costo){
+function entrarShowReal(id,nom,costo,foto){
   if(!user){mostrarModalAuth("login");return;}
-  curShow={id:id,n:nom,c:costo,tag:"🔴 MODELO REAL",v:"1.1k",s:5.0,img:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85",alt:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85",isReal:true};
-  const simg=$("stream-img");simg.src=curShow.img;
+  const found=M.find(x=>x.id===id);
+  const pic=foto||(found&&found.img)||DEFAULT_STAGE_SVG;
+  curShow={id:id,n:nom,c:costo,tag:"🔴 TRANSMISIÓN EN DIRECTO",v:"En vivo",s:5.0,img:pic,alt:pic,isReal:true};
+  const simg=$("stream-img");simg.onerror=()=>{simg.src=DEFAULT_STAGE_SVG;};simg.src=curShow.img;
   $("stream-model-name").textContent=nom;
   $("stream-model-tag").textContent="🔴 TRANSMISIÓN REAL EN DIRECTO";
   $("chat-tokens-val").textContent=user.tokens_balance||0;
-  $("stream-chat-messages").innerHTML='<div class="bg-rose-950/70 border border-rose-500/40 p-2 rounded-xl text-rose-100"><div class="font-bold text-rose-400 text-[10px]">🔴 '+nom+' (En Vivo)</div><div>¡Hola mi amor! Gracias por entrar a mi sala real. ¿Qué regalo me quieres enviar hoy? 💋</div></div>';
+  $("stream-chat-messages").innerHTML='<div class="bg-rose-950/70 border border-rose-500/40 p-2 rounded-xl text-rose-100"><div class="font-bold text-rose-400 text-[10px]">🔴 '+nom+'</div><div>¡Hola! Gracias por entrar a mi sala en vivo. 💋</div></div>';
   $("stream-time-expired").classList.add("hidden");
   $("modal-showroom").classList.remove("hidden");$("modal-showroom").classList.add("flex");
   iniciarTemporizadorShow();
@@ -226,16 +307,9 @@ function entrarShowReal(id,nom,costo){
 
 /* SHOWROOM & TEMPORIZADOR 10 MINUTOS */
 function abrirShow(i){
-  const m=M[i];if(!user){mostrarModalAuth("login");return;}
-  curShow={...m,isReal:false};
-  const simg=$("stream-img");simg.onerror=()=>{simg.src=m.alt;};simg.src=m.img;
-  $("stream-model-name").textContent=m.n;
-  $("stream-model-tag").textContent=m.tag;
-  $("chat-tokens-val").textContent=user.tokens_balance||0;
-  $("stream-chat-messages").innerHTML='<div class="bg-pink-950/70 border border-pink-500/40 p-2 rounded-xl text-pink-100"><div class="font-bold text-pink-400 text-[10px]">💖 '+m.n+'</div><div>'+m.msg+'</div></div>';
-  $("stream-time-expired").classList.add("hidden");
-  $("modal-showroom").classList.remove("hidden");$("modal-showroom").classList.add("flex");
-  iniciarTemporizadorShow();
+  const m=M[i];if(!m){alertar("Esta sala ya no está disponible.");return;}
+  if(!user){mostrarModalAuth("login");return;}
+  entrarShowReal(m.id,m.n,m.c,m.img);
 }
 
 function cerrarShow(){
@@ -447,7 +521,7 @@ function enviarRegaloEspecial(tipo,precioUsd,nombreRegalo){
 }
 
 function responderChatInteligente(raw){
-  const t=raw.toLowerCase(),nom=(user?(user.nombre||"mi rey"):"mi amor"),mN=(curShow?curShow.n:"Vanessa");
+  const t=raw.toLowerCase(),nom=(user?(user.nombre||"mi rey"):"mi amor"),mN=(curShow?curShow.n:"la modelo");
   const has=(k)=>t.includes(k);
   if(has("beso")||has("besito")||has("muak")||has("pico")){animarGesto("beso");return "¡Muakkk! 💋 Te mandé un beso apasionado a tus labios "+nom+"... ¿lo sentiste rico? 🥰";}
   if(has("guiñ")||has("ojo")||has("ojito")){animarGesto("guiño");return "[Te mira con picardía y te guiña el ojo] 😉 Ese guiño fue exclusivo para ti mi cielo...";}
@@ -541,8 +615,343 @@ window.addEventListener("beforeinstallprompt",(e)=>{
   deferredPrompt=e;
 });
 
+/* ================= FUNCIONES SOCIALES: DESCUBRIR, FIESTA, PARA TI, PERFIL & DMs ================= */
+function cambiarSubTabDescubrir(t){
+  subTabDesc=t;
+  ['cerca','descubrir','amigos'].forEach(k=>{
+    const el=$("subtab-desc-"+k);
+    if(el)el.className=(k===t)?"text-sky-400 border-b-2 border-sky-400 pb-0.5":"text-zinc-400 hover:text-white transition";
+  });
+  renderModelos();
+}
+function aplicarFiltrosDescubrir(){renderModelos();}
+function emparejamientoAleatorio(){
+  if(M.length===0){alertar("Aún no hay modelos conectadas para emparejar.");return;}
+  const idx=Math.floor(Math.random()*M.length);
+  alertar("🎲 Conectando emparejamiento gratis con "+M[idx].n+"...");
+  setTimeout(()=>abrirShow(idx),500);
+}
+
+/* SALA DE FIESTA */
+function cambiarSubTabFiesta(t){
+  subTabFiesta=t;
+  ['cerca','fiesta','seguir'].forEach(k=>{
+    const el=$("subtab-fiesta-"+k);
+    if(el)el.className=(k===t)?"text-sky-400 border-b-2 border-sky-400 pb-0.5":"text-zinc-400 hover:text-white";
+  });
+  renderSalasFiesta();
+}
+function renderSalasFiesta(){
+  const g=$("grid-fiesta");if(!g)return;
+  const fL=($("fiesta-filtro-idioma")?$("fiesta-filtro-idioma").value:"all");
+  const fP=($("fiesta-filtro-pais")?$("fiesta-filtro-pais").value:"all");
+  const filtered=partyRooms.filter(r=>(fL==="all"||r.lang===fL)&&(fP==="all"||r.country===fP));
+  if(filtered.length===0){
+    g.innerHTML='<div class="col-span-2 md:col-span-4 text-center py-8 px-4 bg-[#111320] rounded-2xl border border-purple-500/30 space-y-2.5">'+
+      '<div class="text-2xl">🎉</div>'+
+      '<div class="text-xs font-black text-white">No hay salas de fiesta activas todavía</div>'+
+      '<p class="text-[11px] text-zinc-400">Crea la primera sala de fiesta grupal en vivo con 8 asientos de voz.</p>'+
+      '<button onclick="abrirCrearSalaFiesta()" class="btn-p px-4 py-2 text-xs shadow">+ Crear Sala de Fiesta</button></div>';
+    return;
+  }
+  g.innerHTML=filtered.map(r=>'<div onclick="abrirPartyRoom(\''+r.id+'\')" class="cursor-pointer rounded-2xl overflow-hidden bg-[#111320] border border-purple-500/30 hover:border-pink-500/60 shadow-lg flex flex-col active:scale-[0.98] transition"><div class="relative aspect-[3/4] bg-black overflow-hidden"><img src="'+(r.img||DEFAULT_STAGE_SVG)+'" onerror="this.src=DEFAULT_STAGE_SVG" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30"></div><span class="absolute top-2 right-2 bg-black/70 text-white text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid fa-users text-sky-400"></i> '+(r.count||1)+'</span><div class="absolute bottom-2 left-2 right-2 space-y-1"><div class="flex -space-x-2">'+(r.avatars||[]).map(a=>'<img src="'+a+'" class="w-6 h-6 rounded-full border border-pink-400 object-cover">').join("")+'</div><div class="font-black text-xs text-white truncate">'+r.title+'</div><div class="flex items-center gap-1 text-[9px] font-bold"><span class="bg-black/70 px-1.5 py-0.5 rounded-full text-zinc-200">'+(r.flag||"🌎")+' '+(r.lang||"Español")+'</span><span class="bg-purple-600 px-1.5 py-0.5 rounded-full text-white">'+(r.lv||"Lv1")+'</span></div></div></div></div>').join("");
+}
+function abrirCrearSalaFiesta(){
+  if(!user){mostrarModalAuth("login");return;}
+  const m=$("modal-crear-fiesta");m.classList.remove("hidden");m.classList.add("flex");
+}
+function crearSalaFiestaSubmit(e){
+  e.preventDefault();
+  const title=$("new-party-title").value.trim()||"Fiesta VIP";
+  const country=$("new-party-country").value;
+  const flags={Venezuela:"🇻🇪",Colombia:"🇨🇴",Argentina:"🇦🇷",Brasil:"🇧🇷"};
+  const newR={id:"p_"+Date.now(),title,host:user?user.nombre:"Anfitrión",flag:flags[country]||"🌎",country,lang:country==="Brasil"?"Português":"Español",lv:"Lv1",count:1,img:DEFAULT_STAGE_SVG,avatars:[DEFAULT_STAGE_SVG]};
+  partyRooms.unshift(newR);
+  if(db)db.collection("SalasFiesta").doc(newR.id).set(newR).catch(()=>{});
+  $("modal-crear-fiesta").classList.add("hidden");
+  cambiarVista("fiesta");
+  abrirPartyRoom(newR.id);
+}
+function abrirPartyRoom(id){
+  curParty=partyRooms.find(r=>r.id===id)||partyRooms[0];
+  if(!curParty)return;
+  $("party-room-title").textContent=curParty.title;
+  $("party-room-meta").textContent=(curParty.flag||"🌎")+" "+(curParty.country||"")+" • 👥 "+(curParty.count||1)+" participantes";
+  const seats=$("party-seats-grid");
+  let seatHtml="";
+  for(let i=0;i<8;i++){
+    const av=(curParty.avatars||[])[i];
+    if(av){
+      seatHtml+='<div class="flex flex-col items-center gap-1"><div class="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-pink-500 to-amber-400 relative"><img src="'+av+'" class="w-full h-full rounded-full object-cover"><span class="absolute -bottom-1 right-0 bg-emerald-500 text-black text-[8px] font-black px-1 rounded-full">🎙️</span></div><span class="text-[9px] text-zinc-300 truncate max-w-[60px]">'+(i===0?curParty.host:"VIP "+(i+1))+'</span></div>';
+    }else{
+      seatHtml+='<button onclick="tomarAsientoParty()" class="flex flex-col items-center gap-1 opacity-75 hover:opacity-100"><div class="w-12 h-12 rounded-full bg-zinc-900 border border-dashed border-purple-500/50 flex items-center justify-center text-purple-400 text-sm"><i class="fa-solid fa-microphone"></i></div><span class="text-[9px] text-zinc-400">Libre</span></button>';
+    }
+  }
+  seats.innerHTML=seatHtml;
+  $("party-chat-messages").innerHTML='<div class="bg-purple-950/60 border border-purple-500/30 p-2 rounded-xl text-purple-100"><b class="text-pink-300">'+curParty.host+':</b> ¡Bienvenidos a '+curParty.title+'! Tomen asiento o envíen un brindis 🥂</div>';
+  $("modal-party-room").classList.remove("hidden");$("modal-party-room").classList.add("flex");
+}
+function cerrarPartyRoom(){$("modal-party-room").classList.add("hidden");$("modal-party-room").classList.remove("flex");}
+function tomarAsientoParty(){
+  if(!user){mostrarModalAuth("login");return;}
+  if(curParty&&(curParty.avatars||[]).length<8){
+    curParty.avatars=curParty.avatars||[];
+    curParty.avatars.push(DEFAULT_STAGE_SVG);
+    curParty.count=(curParty.count||1)+1;
+    if(db)db.collection("SalasFiesta").doc(curParty.id).set({avatars:curParty.avatars,count:curParty.count},{merge:true}).catch(()=>{});
+    abrirPartyRoom(curParty.id);
+  }
+  alertar("🎙️ Subiste a un asiento de voz en la sala de fiesta.");
+}
+function enviarMensajeParty(e){
+  e.preventDefault();
+  if(!user){mostrarModalAuth("login");return;}
+  const inp=$("party-chat-input"),txt=inp.value.trim();if(!txt)return;
+  const box=$("party-chat-messages");
+  box.innerHTML+='<div class="bg-zinc-900 border border-zinc-800 p-2 rounded-xl text-zinc-200"><b class="text-sky-400">'+(user.nombre||"Tú")+':</b> '+txt+'</div>';
+  inp.value="";box.scrollTop=box.scrollHeight;
+}
+function enviarRegaloParty(cost,label){
+  if(!user){mostrarModalAuth("login");return;}
+  const isAdm=isAdmin(user.email,user.rol);
+  if(!isAdm&&(user.tokens_balance||0)<cost){alertar("Saldo insuficiente. Recarga con BEP-20.");mostrarModalBEP20();return;}
+  if(!isAdm){user.tokens_balance-=cost;localStorage.setItem("cam_u",JSON.stringify(user));updateUI(user);}
+  reproducirSonidoRegalo();
+  const box=$("party-chat-messages");
+  box.innerHTML+='<div class="bg-amber-950/70 border border-amber-500/40 p-2 rounded-xl text-amber-200 font-bold">🎁 '+(user.nombre||"VIP")+' envió '+label+' (💎 '+cost+')</div>';
+  box.scrollTop=box.scrollHeight;
+}
+
+/* PARA TI (REELS VERTICALES DE MODELOS REALES) */
+function cambiarSubTabParaTi(t){
+  subTabParaTi=t;
+  ['parati','estados','seguir'].forEach(k=>{
+    const el=$("subtab-pt-"+k);
+    if(el)el.className=(k===t)?"text-white border-b-2 border-pink-500 pb-0.5":"text-zinc-400 hover:text-white";
+  });
+  reelIdx=0;renderParaTi();
+}
+function navegarReel(d){if(M.length===0)return;reelIdx=(reelIdx+d+M.length)%M.length;renderParaTi();}
+function darLikeReel(i){if(!M[i])return;M[i].likes=(M[i].likes||0)+1;reproducirSonidoRegalo();renderParaTi();}
+function renderParaTi(){
+  const st=$("parati-stage");if(!st)return;
+  if(M.length===0){
+    st.innerHTML='<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#151226] to-[#0a0c14] space-y-3">'+
+      '<div class="w-16 h-16 rounded-full bg-pink-500/15 border border-pink-500/40 text-pink-400 flex items-center justify-center text-2xl"><i class="fa-solid fa-circle-play"></i></div>'+
+      '<h3 class="text-sm font-black text-white">Aún no hay transmisiones o estados en Para ti</h3>'+
+      '<p class="text-[11px] text-zinc-400 max-w-xs">Cuando una modelo real se registre o active su cámara en vivo, sus transmisiones aparecerán aquí.</p>'+
+      '<div class="flex gap-2"><button onclick="abrirStudioModelo()" class="btn-p px-4 py-2 text-xs shadow">🎥 Iniciar Live</button><button onclick="cambiarVista(\'modelos\')" class="bg-zinc-800 text-white font-bold px-4 py-2 rounded-xl text-xs">Descubrir</button></div>'+
+    '</div>';
+    return;
+  }
+  const idx=reelIdx%M.length;
+  const m=M[idx];
+  const isF=socialState.following.includes(m.id);
+  st.innerHTML='<img src="'+m.img+'" onerror="this.src=DEFAULT_STAGE_SVG" class="w-full h-full object-cover '+(m.en_vivo?'live-motion':'')+'"><div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/30"></div>'+
+  '<div class="absolute right-3 bottom-16 flex flex-col items-center gap-4 z-20">'+
+    '<div class="relative"><img onclick="abrirPerfilCreadora('+idx+')" src="'+m.alt+'" onerror="this.src=DEFAULT_STAGE_SVG" class="cursor-pointer w-11 h-11 rounded-full object-cover border-2 border-pink-500"><button onclick="curPerfilIdx='+idx+';toggleSeguirCreadora();renderParaTi()" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full '+(isF?'bg-emerald-500':'bg-pink-600')+' text-white text-[10px] font-black flex items-center justify-center">'+(isF?'✓':'+')+'</button></div>'+
+    '<button onclick="darLikeReel('+idx+')" class="flex flex-col items-center text-white active:scale-125 transition"><i class="fa-solid fa-thumbs-up text-2xl drop-shadow"></i><span class="text-[10px] font-bold mt-0.5">'+m.likes+'</span></button>'+
+    '<button onclick="curPerfilIdx='+idx+';abrirChatDesdePerfil()" class="flex flex-col items-center text-white"><i class="fa-solid fa-comment-dots text-2xl drop-shadow"></i><span class="text-[10px] font-bold mt-0.5">DM</span></button>'+
+    '<button onclick="abrirShow('+idx+')" class="w-11 h-11 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-lg flex items-center justify-center animate-pulse"><i class="fa-solid fa-phone text-base"></i></button>'+
+  '</div>'+
+  '<div class="absolute bottom-3 left-3 right-20 z-20 space-y-1.5">'+
+    '<div onclick="abrirPerfilCreadora('+idx+')" class="cursor-pointer flex items-center gap-2"><span class="text-base font-black text-white drop-shadow">'+m.n+'</span><span class="bg-purple-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">'+m.lv+'</span></div>'+
+    '<p class="text-[11px] text-zinc-200 line-clamp-2">'+m.bio+'</p>'+
+    '<div class="flex items-center justify-between text-[10px] font-bold"><span class="bg-black/60 text-zinc-200 px-2 py-0.5 rounded-full border border-white/10">'+m.flag+' '+m.lang+'</span><span class="text-sky-300 font-mono">💎 '+m.c+'/min</span></div>'+
+  '</div>';
+}
+
+/* SHEET CENTRAL (+) */
+function abrirSheetCrear(){const m=$("modal-crear-sheet");m.classList.remove("hidden");m.classList.add("flex");}
+function cerrarSheetCrear(){$("modal-crear-sheet").classList.add("hidden");$("modal-crear-sheet").classList.remove("flex");}
+
+/* PERFIL DE CREADORA */
+function abrirPerfilCreadora(i){
+  const m=M[i];if(!m)return;
+  curPerfilIdx=i;
+  $("cp-cover").src=m.img;
+  $("cp-pip").src=m.alt;
+  $("cp-avatar").src=m.img;
+  $("cp-name").textContent=m.n;
+  $("cp-lv").textContent=m.lv;
+  $("cp-age").textContent="♀ "+m.age;
+  $("cp-bio").textContent=m.bio;
+  $("cp-country").textContent=m.flag+" "+m.country;
+  $("cp-city").textContent="📍 "+m.city;
+  $("cp-lang").textContent="💬 "+m.lang;
+  $("cp-rate").textContent="💎 "+m.c+"/min";
+  $("cp-album-counter").textContent="1/"+m.album.length;
+  const isF=socialState.following.includes(m.id);
+  $("cp-follow-btn").textContent=isF?"✓ Siguiendo":"+ Seguir";
+  $("cp-follow-btn").className=isF?"bg-zinc-800 border border-zinc-600 text-zinc-200 text-xs font-black px-3 py-1.5 rounded-full shrink-0":"bg-pink-600 hover:bg-pink-500 text-white text-xs font-black px-3 py-1.5 rounded-full shadow shrink-0";
+  $("cp-album-grid").innerHTML=m.album.map((src,idx)=>'<img onclick="seleccionarFotoAlbum(\''+src+'\','+(idx+1)+','+m.album.length+')" src="'+src+'" class="cursor-pointer aspect-square w-full rounded-xl object-cover border border-pink-500/30 hover:border-pink-400">').join("");
+  $("modal-perfil-creadora").classList.remove("hidden");$("modal-perfil-creadora").classList.add("flex");
+}
+function cerrarPerfilCreadora(){$("modal-perfil-creadora").classList.add("hidden");$("modal-perfil-creadora").classList.remove("flex");}
+function seleccionarFotoAlbum(src,num,tot){$("cp-cover").src=src;$("cp-album-counter").textContent=num+"/"+tot;}
+function toggleSeguirCreadora(){
+  const m=M[curPerfilIdx];if(!m)return;
+  const idx=socialState.following.indexOf(m.id);
+  if(idx>=0){socialState.following.splice(idx,1);alertar("Dejaste de seguir a "+m.n);}
+  else{socialState.following.push(m.id);alertar("💖 Ahora sigues a "+m.n);}
+  saveSocial();
+  if(!$("modal-perfil-creadora").classList.contains("hidden"))abrirPerfilCreadora(curPerfilIdx);
+}
+function abrirShowDesdePerfil(){cerrarPerfilCreadora();abrirShow(curPerfilIdx);}
+function abrirChatDesdePerfil(){if(!M[curPerfilIdx])return;cerrarPerfilCreadora();abrirModalMensajes(M[curPerfilIdx].id);}
+
+/* MENSAJES DIRECTOS */
+function abrirModalMensajes(directId){
+  $("modal-mensajes").classList.remove("hidden");$("modal-mensajes").classList.add("flex");
+  if(directId){abrirHiloDM(directId);return;}
+  volverBandejaDM();
+}
+function volverBandejaDM(){
+  curDMId=null;
+  $("dm-back-btn").classList.add("hidden");
+  $("dm-header-title").innerHTML='<i class="fa-regular fa-comment-dots text-sky-400 mr-1"></i> Mensajes Directos';
+  $("dm-inbox-list").classList.remove("hidden");
+  $("dm-thread-box").classList.add("hidden");
+  if(M.length===0){
+    $("dm-inbox-list").innerHTML='<div class="text-center py-8 text-xs text-zinc-400">Aún no hay modelos reales registradas para chatear.</div>';
+    return;
+  }
+  $("dm-inbox-list").innerHTML=M.map(m=>{
+    const msgs=socialState.dms[m.id]||[{text:m.msg,time:m.en_vivo?"En vivo":"Disponible"}];
+    const last=msgs[msgs.length-1];
+    return '<button onclick="abrirHiloDM(\''+m.id+'\')" class="w-full p-2.5 rounded-2xl hover:bg-zinc-900 flex items-center gap-3 text-left"><img src="'+m.img+'" onerror="this.src=DEFAULT_STAGE_SVG" class="w-11 h-11 rounded-full object-cover border border-pink-500/40 shrink-0"><div class="flex-1 min-w-0"><div class="flex justify-between items-center"><span class="font-bold text-xs text-white">'+m.n+' '+m.flag+'</span><span class="text-[9px] text-zinc-400">'+(last.time||"")+'</span></div><div class="text-[11px] text-zinc-400 truncate">'+last.text+'</div></div></button>';
+  }).join("");
+}
+function abrirHiloDM(id){
+  curDMId=id;const m=M.find(x=>x.id===id)||M[0];if(!m)return;
+  $("dm-back-btn").classList.remove("hidden");
+  $("dm-header-title").textContent=m.n+" "+m.flag;
+  $("dm-inbox-list").classList.add("hidden");
+  $("dm-thread-box").classList.remove("hidden");
+  if(!socialState.dms[id])socialState.dms[id]=[{from:"model",text:m.msg,time:"Ahora"}];
+  renderHiloDM();
+}
+function renderHiloDM(){
+  const list=socialState.dms[curDMId]||[];
+  const box=$("dm-thread-messages");
+  box.innerHTML=list.map(it=>'<div class="flex '+(it.from==="me"?"justify-end":"justify-start")+'"><div class="max-w-[80%] px-3 py-2 rounded-2xl '+(it.from==="me"?"bg-sky-600 text-white":"bg-zinc-900 border border-zinc-800 text-zinc-200")+'">'+it.text+'</div></div>').join("");
+  box.scrollTop=box.scrollHeight;
+}
+function enviarMensajeDM(e){
+  e.preventDefault();
+  const inp=$("dm-input"),txt=inp.value.trim();if(!txt||!curDMId)return;
+  socialState.dms[curDMId].push({from:"me",text:txt,time:"Ahora"});
+  inp.value="";saveSocial();renderHiloDM();
+  const m=M.find(x=>x.id===curDMId)||M[0];
+  setTimeout(()=>{
+    socialState.dms[curDMId].push({from:"model",text:"¡Qué lindo mensaje cariño! 💋 Entra a mi videollamada y te consiento en vivo.",time:"Ahora"});
+    saveSocial();if(curDMId===m.id)renderHiloDM();
+  },900);
+}
+
+/* MISIONES, INVITACIONES, NIVEL, VIAJE, RANKING, CONFIG */
+function abrirModalMisiones(){
+  const items=[
+    {k:"checkin",t:"Check-in Diario VIP",r:50,d:"Reclama tu bono diario de diamantes"},
+    {k:"visit",t:"Explora 1 Sala en Vivo",r:30,d:"Ingresa a cualquier show o sala de fiesta"},
+    {k:"gift",t:"Envía tu primer saludo o regalo",r:100,d:"Interactúa con una modelo en vivo"}
+  ];
+  $("misiones-list").innerHTML=items.map(it=>{
+    const done=socialState.missions[it.k];
+    return '<div class="bg-zinc-900 border border-zinc-800 p-3 rounded-xl flex items-center justify-between gap-2"><div><div class="font-bold text-white">'+it.t+'</div><div class="text-[10px] text-zinc-400">'+it.d+'</div></div><button '+(done?'disabled':'onclick="reclamarMision(\''+it.k+'\','+it.r+')"')+' class="px-3 py-1.5 rounded-xl font-black text-[11px] shrink-0 '+(done?'bg-zinc-800 text-emerald-400':'bg-emerald-500 text-zinc-950 active:scale-95')+'">'+(done?'✓ Listo':'+'+it.r+' 💎')+'</button></div>';
+  }).join("");
+  $("modal-misiones").classList.remove("hidden");$("modal-misiones").classList.add("flex");
+}
+function reclamarMision(k,pts){
+  if(!user){$("modal-misiones").classList.add("hidden");mostrarModalAuth("login");return;}
+  socialState.missions[k]=true;socialState.xp+=pts;
+  user.tokens_balance=(user.tokens_balance||0)+pts;
+  localStorage.setItem("cam_u",JSON.stringify(user));
+  if(db)db.collection("Usuarios").doc(user.uid).set({tokens_balance:user.tokens_balance},{merge:true}).catch(()=>{});
+  saveSocial();updateUI(user);abrirModalMisiones();
+  alertar("🎉 Misión completada: +"+pts+" Diamantes sumados.");
+}
+function abrirModalInvitaciones(){
+  const code=user?user.uid.slice(0,6).toUpperCase():"VIP";
+  $("invite-link-box").textContent="https://cam-chat-five.vercel.app/?ref="+code;
+  $("modal-invitaciones").classList.remove("hidden");$("modal-invitaciones").classList.add("flex");
+}
+function copiarEnlaceInvitacion(){
+  const txt=$("invite-link-box").textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(()=>{});
+  alertar("🔗 Enlace de invitación copiado.");
+}
+function reclamarBonoInvitacion(){
+  if(!user){$("modal-invitaciones").classList.add("hidden");mostrarModalAuth("login");return;}
+  user.tokens_balance=(user.tokens_balance||0)+150;
+  localStorage.setItem("cam_u",JSON.stringify(user));
+  updateUI(user);
+  $("modal-invitaciones").classList.add("hidden");
+  alertar("💎 +150 Diamantes por invitación acreditados.");
+}
+function showExtraModal(title,html){
+  $("extra-modal-title").innerHTML=title;
+  $("extra-modal-body").innerHTML=html;
+  $("modal-info-extra").classList.remove("hidden");$("modal-info-extra").classList.add("flex");
+}
+function abrirModalNivel(){
+  const lv=Math.max(1,Math.floor(socialState.xp/100)+1);
+  showExtraModal('<i class="fa-solid fa-shield-halved text-purple-400 mr-1"></i> Mi Nivel VIP',
+    '<div class="bg-zinc-900 p-3 rounded-xl border border-purple-500/40 text-center"><div class="text-2xl font-black text-purple-300">Nivel '+lv+'</div><div class="text-[11px] text-zinc-400 mt-1">Experiencia acumulada: <b>'+socialState.xp+' XP</b></div><div class="w-full h-2 bg-zinc-800 rounded-full mt-2 overflow-hidden"><div class="h-full bg-gradient-to-r from-pink-500 to-purple-500" style="width:'+Math.min(100,(socialState.xp%100))+'%"></div></div></div><p class="text-[11px] text-zinc-400">Sube de nivel enviando regalos, completando misiones y entrando a salas en vivo.</p>');
+}
+function abrirModalViaje(){
+  showExtraModal('<i class="fa-solid fa-suitcase-rolling text-amber-400 mr-1"></i> Mi Viaje Internacional',
+    '<div class="grid grid-cols-2 gap-2"><div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">🇻🇪 Venezuela<div class="text-[10px] text-emerald-400 font-bold">Desbloqueado</div></div><div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">🇨🇴 Colombia<div class="text-[10px] text-emerald-400 font-bold">Desbloqueado</div></div><div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">🇦🇷 Argentina<div class="text-[10px] text-emerald-400 font-bold">Desbloqueado</div></div><div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">🇧🇷 Brasil<div class="text-[10px] text-zinc-400">Conecta en vivo</div></div></div>');
+}
+function abrirModalRanking(){
+  if(M.length===0){
+    showExtraModal('<i class="fa-solid fa-trophy text-amber-400 mr-1"></i> Top Ranking Semanal','<div class="text-center py-4 text-xs text-zinc-400">Aún no hay modelos registradas en el ranking semanal.</div>');
+    return;
+  }
+  const sorted=[...M].sort((a,b)=>b.likes-a.likes);
+  showExtraModal('<i class="fa-solid fa-trophy text-amber-400 mr-1"></i> Top Ranking Semanal',
+    sorted.map((m,i)=>'<div onclick="$(\'modal-info-extra\').classList.add(\'hidden\');abrirPerfilCreadora('+M.indexOf(m)+')" class="cursor-pointer bg-zinc-900 hover:bg-zinc-800 p-2.5 rounded-xl border border-zinc-800 flex items-center justify-between"><div class="flex items-center gap-2.5"><span class="font-black text-amber-400 w-4">#'+(i+1)+'</span><img src="'+m.img+'" onerror="this.src=DEFAULT_STAGE_SVG" class="w-9 h-9 rounded-full object-cover"><div><div class="font-bold text-white">'+m.n+' '+m.flag+'</div><div class="text-[10px] text-zinc-400">'+m.lv+' • '+m.likes+' likes</div></div></div><span class="text-pink-400 font-bold text-[11px]">Ver</span></div>').join(""));
+}
+function mostrarModalFrijoles(){
+  const g=(user&&user.tokens_ganados)||0;
+  showExtraModal('🫘 Mis Frijoles (Ganancias)',
+    '<div class="bg-zinc-900 p-3 rounded-xl border border-amber-500/40 text-center"><div class="text-2xl font-black text-amber-300 font-mono">🫘 '+g+'</div><div class="text-xs text-emerald-400 font-bold mt-1">Equivalente: $'+(g*0.1).toFixed(2)+' USD</div></div><p class="text-[11px] text-zinc-400">Ganas frijoles automáticamente cada vez que recibes regalos y propinas transmitiendo en vivo.</p>');
+}
+function abrirModalConfig(){
+  showExtraModal('<i class="fa-solid fa-gear text-zinc-300 mr-1"></i> Configuración de Perfil',
+    '<div class="space-y-2.5"><div><label class="block text-[10px] text-zinc-400 mb-0.5">País</label><select id="cfg-pais" class="inpt"><option value="Venezuela">🇻🇪 Venezuela</option><option value="Colombia">🇨🇴 Colombia</option><option value="Argentina">🇦🇷 Argentina</option><option value="Brasil">🇧🇷 Brasil</option></select></div><div><label class="block text-[10px] text-zinc-400 mb-0.5">Idioma</label><select id="cfg-lang" class="inpt"><option value="Español">Español</option><option value="Português">Português</option><option value="English">English</option></select></div><button onclick="guardarConfigPerfil()" class="w-full btn-p py-2 text-xs">Guardar Cambios</button><button onclick="$(\'modal-info-extra\').classList.add(\'hidden\');cambiarVista(\'admin\')" class="w-full bg-zinc-900 border border-zinc-700 text-zinc-200 py-2 rounded-xl text-xs font-bold">Ir a Panel de Control</button></div>');
+  $("cfg-pais").value=socialState.country;
+  $("cfg-lang").value=socialState.lang;
+}
+function guardarConfigPerfil(){
+  const c=$("cfg-pais").value,l=$("cfg-lang").value;
+  const flags={Venezuela:"🇻🇪",Colombia:"🇨🇴",Argentina:"🇦🇷",Brasil:"🇧🇷"};
+  socialState.country=c;socialState.flag=flags[c]||"🌐";socialState.lang=l;
+  saveSocial();$("modal-info-extra").classList.add("hidden");
+  alertar("✅ Perfil actualizado.");
+}
+function syncPerfilUI(){
+  if($("perfil-nombre"))$("perfil-nombre").textContent=user?(user.nombre||user.email.split("@")[0]):"Invitado VIP";
+  if($("perfil-pais-pill"))$("perfil-pais-pill").textContent=socialState.flag+" "+socialState.country;
+  if($("perfil-idioma-pill"))$("perfil-idioma-pill").textContent="💬 "+socialState.lang;
+  if($("perfil-stat-siguiendo"))$("perfil-stat-siguiendo").textContent=socialState.following.length;
+  const bal=user?(user.tokens_balance||0):0;
+  const earn=user?(user.tokens_ganados||0):0;
+  if($("perfil-diamantes-val"))$("perfil-diamantes-val").textContent=bal.toLocaleString();
+  if($("perfil-frijoles-val"))$("perfil-frijoles-val").textContent=earn.toLocaleString();
+  if($("perfil-frijoles-usd"))$("perfil-frijoles-usd").textContent="$"+(earn*0.1).toFixed(2)+" USD";
+  const lv=Math.max(1,Math.floor(socialState.xp/100)+1);
+  if($("perfil-nivel-badge"))$("perfil-nivel-badge").textContent="Lv"+lv;
+  if($("perfil-misiones-pts"))$("perfil-misiones-pts").textContent=socialState.xp;
+  const unread=Object.keys(socialState.dms||{}).length;
+  if($("perfil-msg-badge")){$("perfil-msg-badge").textContent=unread;$("perfil-msg-badge").classList.toggle("hidden",unread===0);}
+  if($("nav-msg-badge")){$("nav-msg-badge").textContent=unread;$("nav-msg-badge").classList.toggle("hidden",unread===0);}
+}
+
 window.addEventListener("DOMContentLoaded",()=>{
   renderModelos();
+  renderSalasFiesta();
+  syncPerfilUI();
   escucharModelosEnVivo();
   const s=localStorage.getItem("cam_u");
   if(s){try{const p=JSON.parse(s);if(p&&p.email)updateUI(p);}catch(e){}}

@@ -40,62 +40,60 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
 .mcard{background:#111320;border:1px solid rgba(244,63,94,0.3);border-radius:1rem;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
 </style>
 </head>
-<body class="min-h-screen pb-16 bg-[#08090f]">
+<body class="min-h-screen pb-24 bg-[#08090f]">
 
 <!-- NOTIFICACIÓN FLOTANTE DE REGALO EN VIVO -->
 <div id="gift-toast-container" class="fixed top-2 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none space-y-2"></div>
 
-<header class="sticky top-0 z-40 bg-[#0c0e18]/95 backdrop-blur border-b border-pink-900/30 px-3 py-2">
-  <div class="max-w-5xl mx-auto flex items-center justify-between">
+<header class="sticky top-0 z-40 bg-[#0c0e18]/95 backdrop-blur border-b border-pink-900/30 px-2.5 py-2">
+  <div class="max-w-5xl mx-auto flex items-center justify-between gap-1.5">
     <!-- LOGO OFICIAL DE LA PLATAFORMA -->
-    <div class="flex items-center gap-2 cursor-pointer" onclick="cambiarVista('modelos')">
-      <div class="relative w-8 h-8 rounded-xl bg-gradient-to-tr from-pink-600 via-rose-500 to-amber-400 p-[1.5px] shadow-lg shadow-pink-600/30">
+    <div class="flex items-center gap-1.5 cursor-pointer shrink-0" onclick="cambiarVista('modelos')">
+      <div class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-tr from-pink-600 via-rose-500 to-amber-400 p-[1.5px] shadow-lg shadow-pink-600/30">
         <div class="w-full h-full bg-[#0c0e18] rounded-[10px] flex items-center justify-center overflow-hidden">
-          <i class="fa-solid fa-heart text-rose-500 text-xs"></i>
+          <i class="fa-solid fa-heart text-rose-500 text-[11px] sm:text-xs"></i>
           <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#0c0e18] ldot"></span>
         </div>
       </div>
       <div>
-        <div class="flex items-center gap-1.5 leading-none">
-          <span class="text-base font-black tracking-tight text-white">CamChat</span>
-          <span class="text-base font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300">LIVE</span>
-          <span class="text-[8px] bg-pink-500/20 text-pink-300 border border-pink-500/40 px-1 py-0.2 rounded font-black">VIP</span>
+        <div class="flex items-center gap-1 leading-none">
+          <span class="text-sm sm:text-base font-black tracking-tight text-white">CamChat</span>
+          <span class="text-sm sm:text-base font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300">LIVE</span>
+          <span class="hidden sm:inline text-[8px] bg-pink-500/20 text-pink-300 border border-pink-500/40 px-1 py-0.2 rounded font-black">VIP</span>
         </div>
         <div class="text-[9px] text-zinc-400 flex items-center gap-1 mt-0.5">
-          <span>Usuario:</span><span id="active-user-name" class="text-pink-400 font-bold truncate max-w-[85px]">Invitado</span>
+          <span id="active-user-name" class="text-pink-400 font-bold truncate max-w-[72px] sm:max-w-[110px]">Invitado</span>
           <span id="active-user-badge" class="hidden px-1 py-0.2 rounded text-[8px] font-black"></span>
         </div>
       </div>
     </div>
 
     <!-- BOTONES DE NAVEGACIÓN Y ACCIÓN -->
-    <div class="flex items-center gap-1.5">
-      <!-- BOTÓN DESCARGAR APK ANDROID -->
-      <button onclick="mostrarModalDescargarAPK()" class="bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-black px-2.5 py-1 rounded-lg text-xs shadow-md shadow-emerald-900/30 flex items-center gap-1 active:scale-95 transition-all">
-        <i class="fa-brands fa-android text-sm text-emerald-200"></i><span class="hidden sm:inline">Descargar</span><span>APK</span>
+    <div class="flex items-center gap-1 shrink-0">
+      <button onclick="mostrarModalDescargarAPK()" title="Descargar App Android" class="bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-black px-2 py-1 rounded-lg text-[11px] shadow flex items-center gap-1 active:scale-95">
+        <i class="fa-brands fa-android text-xs text-emerald-100"></i><span class="hidden md:inline">Descargar</span><span>APK</span>
       </button>
 
-      <!-- BOTÓN PANEL DE CONTROL -->
-      <button id="btn-panel-control" onclick="cambiarVista('admin')" class="bg-gradient-to-r from-purple-800 to-pink-700 hover:from-purple-700 hover:to-pink-600 text-white font-black px-2 py-1 rounded-lg text-xs shadow flex items-center gap-1 active:scale-95">
+      <button id="btn-panel-control" onclick="cambiarVista('admin')" title="Panel de Control" class="bg-gradient-to-r from-purple-800 to-pink-700 hover:from-purple-700 hover:to-pink-600 text-white font-black px-2 py-1 rounded-lg text-[11px] shadow flex items-center gap-1 active:scale-95">
         <i class="fa-solid fa-sliders text-amber-300"></i><span class="hidden sm:inline">Panel</span>
       </button>
 
-      <button onclick="abrirStudioModelo()" class="bg-gradient-to-r from-red-600 to-pink-600 text-white font-black px-2 py-1 rounded-lg text-xs shadow flex items-center gap-1 active:scale-95">
-        <span class="w-1.5 h-1.5 rounded-full bg-white ldot"></span><span class="hidden sm:inline">Transmitir</span>
+      <button onclick="abrirStudioModelo()" title="Transmitir en Vivo" class="hidden sm:flex bg-gradient-to-r from-red-600 to-pink-600 text-white font-black px-2 py-1 rounded-lg text-[11px] shadow items-center gap-1 active:scale-95">
+        <span class="w-1.5 h-1.5 rounded-full bg-white ldot"></span><span>Transmitir</span>
       </button>
 
-      <button onclick="mostrarModalBEP20()" class="bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-black px-2 py-1 rounded-lg text-xs shadow flex items-center gap-1 active:scale-95">
-        <i class="fa-brands fa-bitcoin"></i><span>BEP-20</span>
+      <button onclick="mostrarModalBEP20()" title="Recargar BEP-20" class="bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-black px-2 py-1 rounded-lg text-[11px] shadow flex items-center gap-1 active:scale-95">
+        <i class="fa-brands fa-bitcoin"></i><span class="hidden sm:inline">BEP-20</span>
       </button>
 
-      <div id="user-token-pill" class="hidden items-center gap-1 bg-zinc-900 border border-amber-500/50 px-2 py-0.5 rounded-full text-xs font-bold text-amber-300 cursor-pointer" onclick="mostrarModalBEP20()">
-        <span>🪙</span><span id="header-tokens-val" class="font-mono">0</span>
+      <div id="user-token-pill" class="hidden items-center gap-1 bg-zinc-900 border border-amber-500/50 px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] font-bold text-amber-300 cursor-pointer" onclick="mostrarModalBEP20()">
+        <span>💎</span><span id="header-tokens-val" class="font-mono">0</span>
       </div>
 
       <div id="auth-buttons" class="flex items-center gap-1">
-        <button onclick="mostrarModalAuth('login')" class="text-xs bg-zinc-800 text-zinc-200 px-2 py-1 rounded-lg font-semibold border border-zinc-700">Ingresar</button>
+        <button onclick="mostrarModalAuth('login')" class="text-[11px] bg-zinc-800 text-zinc-200 px-2 py-1 rounded-lg font-bold border border-zinc-700">Ingresar</button>
       </div>
-      <button id="btn-logout" onclick="cerrarSesion()" class="hidden text-xs bg-zinc-900 text-zinc-400 px-2 py-1.5 rounded-lg border border-zinc-800" title="Cerrar Sesión"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+      <button id="btn-logout" onclick="cerrarSesion()" class="hidden text-[11px] bg-zinc-900 text-zinc-400 px-1.5 py-1 rounded-lg border border-zinc-800" title="Cerrar Sesión"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
     </div>
   </div>
 </header>
@@ -164,7 +162,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
         </div>
         <div class="bg-zinc-900/90 p-2 rounded-xl border border-zinc-800">
           <div class="text-[9px] text-emerald-400 uppercase font-bold">Salas en Vivo</div>
-          <div id="stat-salas-activas" class="font-black text-base text-emerald-400 mt-0.5">4</div>
+          <div id="stat-salas-activas" class="font-black text-base text-emerald-400 mt-0.5">0</div>
         </div>
         <div class="bg-zinc-900/90 p-2 rounded-xl border border-zinc-800 col-span-2 sm:col-span-1">
           <div class="text-[9px] text-amber-400 uppercase font-bold">Tokens Circulantes</div>
@@ -264,25 +262,232 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
     </div>
   </section>
 
-  <!-- PANTALLA PRINCIPAL: CATÁLOGO DE MODELOS -->
+  <!-- PANTALLA 1: DESCUBRIR (CERCA / DESCUBRIR / AMIGOS + FILTROS + EMPAREJAMIENTO) -->
   <section id="vista-modelos" class="space-y-3">
-    <!-- BANNER HERO CON LOGO Y BOTÓN APK -->
-    <div class="rounded-2xl bg-gradient-to-r from-pink-950/70 via-[#121422] to-purple-950/60 border border-pink-500/30 p-3.5 shadow-xl flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+    <!-- SUB-NAVEGACIÓN Y RANKING -->
+    <div class="flex items-center justify-between border-b border-zinc-800/80 pb-2">
+      <div class="flex items-center gap-4 text-sm font-black">
+        <button onclick="cambiarSubTabDescubrir('cerca')" id="subtab-desc-cerca" class="text-zinc-400 hover:text-white transition">Cerca</button>
+        <button onclick="cambiarSubTabDescubrir('descubrir')" id="subtab-desc-descubrir" class="text-sky-400 border-b-2 border-sky-400 pb-0.5">Descubrir</button>
+        <button onclick="cambiarSubTabDescubrir('amigos')" id="subtab-desc-amigos" class="text-zinc-400 hover:text-white transition">Amigos</button>
+      </div>
+      <button onclick="abrirModalRanking()" class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shadow active:scale-95" title="Top Ranking">
+        <i class="fa-solid fa-trophy text-sm"></i>
+      </button>
+    </div>
+
+    <!-- FILTROS DE IDIOMA, PAÍS Y EMPAREJAMIENTO ALEATORIO -->
+    <div class="grid grid-cols-2 gap-2">
+      <div class="relative">
+        <select id="filtro-idioma" onchange="aplicarFiltrosDescubrir()" class="w-full bg-[#121422] border border-zinc-800 rounded-full py-1.5 px-3 text-xs font-bold text-zinc-200 outline-none cursor-pointer">
+          <option value="all">🌐 Idioma: Todos</option>
+          <option value="Español">💬 Español</option>
+          <option value="Português">💬 Português</option>
+          <option value="English">💬 English</option>
+        </select>
+      </div>
+      <div class="relative">
+        <select id="filtro-pais" onchange="aplicarFiltrosDescubrir()" class="w-full bg-[#121422] border border-zinc-800 rounded-full py-1.5 px-3 text-xs font-bold text-zinc-200 outline-none cursor-pointer">
+          <option value="all">📍 País: Todos</option>
+          <option value="Venezuela">🇻🇪 Venezuela</option>
+          <option value="Colombia">🇨🇴 Colombia</option>
+          <option value="Brasil">🇧🇷 Brasil</option>
+          <option value="Argentina">🇦🇷 Argentina</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- EMPAREJAMIENTO ALEATORIO + BANNER HERO -->
+    <div class="rounded-2xl bg-gradient-to-r from-pink-950/70 via-[#121422] to-purple-950/60 border border-pink-500/30 p-3 shadow-xl flex flex-col sm:flex-row justify-between sm:items-center gap-2.5">
       <div>
         <span class="inline-flex items-center gap-1 bg-pink-500/20 text-pink-300 px-2 py-0.5 rounded-full text-[8px] font-bold border border-pink-500/40 mb-1">
           <span class="w-1.5 h-1.5 rounded-full bg-red-500 ldot"></span> SALAS EN DIRECTO 24/7
         </span>
-        <h2 class="text-base sm:text-lg font-black text-white">Transmisiones <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-amber-300">VIP & Sensual</span></h2>
-        <p class="text-[10px] text-zinc-300">10 minutos libres para espectadores • Regalos VIP, gestos en vivo & recargas BEP-20.</p>
+        <h2 class="text-sm sm:text-lg font-black text-white">Transmisiones <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-amber-300">VIP & Sensual</span></h2>
+        <p class="text-[10px] text-zinc-300">10 min libres • Videollamadas 1 a 1, gestos en vivo & BEP-20.</p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="recargarBonoGratis()" class="bg-zinc-900 hover:bg-zinc-800 border border-pink-500/40 text-pink-300 font-bold px-3 py-1.5 rounded-xl text-xs shadow active:scale-95">🎁 +100 Bono</button>
-        <button onclick="mostrarModalBEP20()" class="bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-black px-3 py-1.5 rounded-xl text-xs shadow flex items-center gap-1 active:scale-95"><i class="fa-brands fa-bitcoin"></i> Recargar</button>
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button onclick="emparejamientoAleatorio()" class="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-zinc-950 font-black px-2.5 py-1.5 rounded-xl text-[11px] shadow flex items-center gap-1 active:scale-95">
+          <i class="fa-solid fa-shuffle"></i> Emparejamiento Gratis
+        </button>
+        <button onclick="recargarBonoGratis()" class="bg-zinc-900 hover:bg-zinc-800 border border-pink-500/40 text-pink-300 font-bold px-2.5 py-1.5 rounded-xl text-[11px] shadow active:scale-95">🎁 +100</button>
+        <button onclick="mostrarModalBEP20()" class="bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-black px-2.5 py-1.5 rounded-xl text-[11px] shadow flex items-center gap-1 active:scale-95"><i class="fa-brands fa-bitcoin"></i> Recargar</button>
       </div>
     </div>
+
     <div id="grid-modelos" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
   </section>
+
+  <!-- PANTALLA 2: SALA DE FIESTA (GRUPOS EN VIVO + INVITACIONES) -->
+  <section id="vista-fiesta" class="hidden space-y-3">
+    <div class="flex items-center justify-between border-b border-zinc-800/80 pb-2">
+      <div class="flex items-center gap-4 text-sm font-black">
+        <button onclick="cambiarSubTabFiesta('cerca')" id="subtab-fiesta-cerca" class="text-zinc-400 hover:text-white">Cerca</button>
+        <button onclick="cambiarSubTabFiesta('fiesta')" id="subtab-fiesta-fiesta" class="text-sky-400 border-b-2 border-sky-400 pb-0.5">Sala de fiesta</button>
+        <button onclick="cambiarSubTabFiesta('seguir')" id="subtab-fiesta-seguir" class="text-zinc-400 hover:text-white">Seguir</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="abrirCrearSalaFiesta()" class="bg-gradient-to-r from-pink-600 to-rose-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full shadow active:scale-95">+ Crear Sala</button>
+        <button onclick="abrirModalRanking()" class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shadow active:scale-95"><i class="fa-solid fa-trophy text-sm"></i></button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <select id="fiesta-filtro-idioma" onchange="renderSalasFiesta()" class="w-full bg-[#121422] border border-zinc-800 rounded-full py-1.5 px-3 text-xs font-bold text-zinc-200 outline-none cursor-pointer">
+        <option value="all">🌐 Todos los idiomas</option>
+        <option value="Español">💬 Español</option>
+        <option value="Português">💬 Português</option>
+      </select>
+      <select id="fiesta-filtro-pais" onchange="renderSalasFiesta()" class="w-full bg-[#121422] border border-zinc-800 rounded-full py-1.5 px-3 text-xs font-bold text-zinc-200 outline-none cursor-pointer">
+        <option value="all">📍 Todos los países</option>
+        <option value="Venezuela">🇻🇪 Venezuela</option>
+        <option value="Colombia">🇨🇴 Colombia</option>
+        <option value="Argentina">🇦🇷 Argentina</option>
+      </select>
+    </div>
+
+    <div id="grid-fiesta" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+
+    <!-- BANNER PROMOCIONAL INVITA AMIGOS -->
+    <div onclick="abrirModalInvitaciones()" class="cursor-pointer rounded-2xl bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-700 p-3.5 border border-sky-400/50 shadow-xl flex items-center justify-between gap-3 active:scale-[0.99] transition">
+      <div class="space-y-0.5">
+        <div class="text-[10px] font-black uppercase tracking-wider text-amber-300">🎁 Programa de Recompensas</div>
+        <div class="text-sm sm:text-base font-black text-white leading-tight">Gana hasta <span class="text-amber-300">15,000 Diamantes</span> invitando amigos</div>
+        <div class="text-[10px] text-sky-100">Comparte tu enlace VIP y recibe bonos por cada invitado</div>
+      </div>
+      <span class="bg-gradient-to-r from-amber-400 to-yellow-300 text-zinc-950 font-black text-[11px] px-3 py-2 rounded-xl shadow shrink-0">INVITAR</span>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3: PARA TI (FEED VERTICAL ESTADOS & CLIPS EN VIVO) -->
+  <section id="vista-parati" class="hidden space-y-2.5">
+    <div class="flex items-center justify-between border-b border-zinc-800/80 pb-2">
+      <div class="flex items-center gap-4 text-sm font-black">
+        <button onclick="cambiarSubTabParaTi('parati')" id="subtab-pt-parati" class="text-white border-b-2 border-pink-500 pb-0.5">Para ti</button>
+        <button onclick="cambiarSubTabParaTi('estados')" id="subtab-pt-estados" class="text-zinc-400 hover:text-white">Estados</button>
+        <button onclick="cambiarSubTabParaTi('seguir')" id="subtab-pt-seguir" class="text-zinc-400 hover:text-white">Seguir</button>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs">
+        <button onclick="navegarReel(-1)" class="bg-zinc-900 border border-zinc-700 text-zinc-200 w-7 h-7 rounded-full flex items-center justify-center active:scale-95"><i class="fa-solid fa-chevron-up text-[10px]"></i></button>
+        <button onclick="navegarReel(1)" class="bg-zinc-900 border border-zinc-700 text-zinc-200 w-7 h-7 rounded-full flex items-center justify-center active:scale-95"><i class="fa-solid fa-chevron-down text-[10px]"></i></button>
+      </div>
+    </div>
+    <div id="parati-stage" class="relative rounded-2xl overflow-hidden bg-black border border-pink-500/30 shadow-2xl h-[70vh] max-h-[620px]"></div>
+  </section>
+
+  <!-- PANTALLA 4: PERFIL SOCIAL, BILLETERA Y MENSAJES -->
+  <section id="vista-perfil" class="hidden space-y-3">
+    <!-- CABECERA PERFIL VIP -->
+    <div class="rounded-2xl bg-gradient-to-b from-sky-600/30 via-[#121422] to-[#121422] border border-sky-500/30 p-4 text-center relative shadow-xl">
+      <div class="flex justify-end gap-2 mb-1">
+        <button onclick="abrirModalMisiones()" title="Check-in Diario" class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center active:scale-95"><i class="fa-solid fa-calendar-check"></i></button>
+        <button onclick="abrirModalConfig()" title="Editar Perfil" class="w-8 h-8 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-200 flex items-center justify-center active:scale-95"><i class="fa-solid fa-pen-to-square"></i></button>
+      </div>
+
+      <div class="w-20 h-20 rounded-full mx-auto bg-gradient-to-tr from-pink-500 via-rose-500 to-amber-400 p-[2.5px] shadow-lg">
+        <div id="perfil-avatar-box" class="w-full h-full rounded-full bg-[#0e101a] flex items-center justify-center text-2xl font-black text-white overflow-hidden">👤</div>
+      </div>
+      <h2 id="perfil-nombre" class="mt-2 text-lg font-black text-white">Invitado VIP</h2>
+      <div class="flex items-center justify-center gap-2 mt-1 text-[11px]">
+        <span id="perfil-pais-pill" class="bg-zinc-900 border border-zinc-700 text-zinc-200 px-2.5 py-0.5 rounded-full font-bold">🇻🇪 Venezuela</span>
+        <span id="perfil-idioma-pill" class="bg-zinc-900 border border-zinc-700 text-sky-300 px-2.5 py-0.5 rounded-full font-bold">💬 Español</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-zinc-800/80 text-center">
+        <div onclick="abrirModalMensajes()" class="cursor-pointer">
+          <div id="perfil-stat-amigos" class="text-base font-black text-white">0</div>
+          <div class="text-[10px] text-zinc-400 font-semibold">Amigos</div>
+        </div>
+        <div onclick="cambiarSubTabDescubrir('amigos');cambiarVista('modelos')" class="cursor-pointer">
+          <div id="perfil-stat-siguiendo" class="text-base font-black text-white">0</div>
+          <div class="text-[10px] text-zinc-400 font-semibold">Siguiendo</div>
+        </div>
+        <div>
+          <div id="perfil-stat-seguidores" class="text-base font-black text-white">0</div>
+          <div class="text-[10px] text-zinc-400 font-semibold">Seguidores</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TARJETAS DOBLES: MIS DIAMANTES & MIS FRIJOLES -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <div onclick="mostrarModalBEP20()" class="cursor-pointer rounded-2xl bg-gradient-to-br from-sky-950/90 to-[#111528] border border-sky-500/40 p-3.5 shadow flex items-center justify-between active:scale-95 transition">
+        <div>
+          <div class="text-[11px] font-bold text-sky-300">Mis diamantes</div>
+          <div id="perfil-diamantes-val" class="text-xl font-black text-white font-mono mt-0.5">0</div>
+          <div class="text-[9px] text-sky-400/80 mt-0.5">+ Recargar BEP-20</div>
+        </div>
+        <div class="text-3xl">💎</div>
+      </div>
+      <div onclick="mostrarModalFrijoles()" class="cursor-pointer rounded-2xl bg-gradient-to-br from-amber-950/80 to-[#1c1510] border border-amber-500/40 p-3.5 shadow flex items-center justify-between active:scale-95 transition">
+        <div>
+          <div class="text-[11px] font-bold text-amber-300">Mis frijoles</div>
+          <div id="perfil-frijoles-val" class="text-xl font-black text-white font-mono mt-0.5">0</div>
+          <div id="perfil-frijoles-usd" class="text-[9px] text-amber-400/80 mt-0.5">$0.00 USD</div>
+        </div>
+        <div class="text-3xl">🫘</div>
+      </div>
+    </div>
+
+    <!-- LISTA DE OPCIONES DEL PERFIL -->
+    <div class="bg-[#111320] border border-zinc-800 rounded-2xl divide-y divide-zinc-800/80 overflow-hidden text-xs">
+      <button onclick="abrirModalMensajes()" class="w-full px-4 py-3 flex items-center justify-between hover:bg-zinc-900/60 active:bg-zinc-900 text-left">
+        <span class="flex items-center gap-3 font-bold text-white"><i class="fa-regular fa-comment-dots text-sky-400 text-base w-5 text-center"></i> Mensajes</span>
+        <span class="flex items-center gap-2"><span id="perfil-msg-badge" class="hidden bg-rose-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">0</span><i class="fa-solid fa-chevron-right text-zinc-500 text-[10px]"></i></span>
+      </button>
+      <button onclick="abrirModalNivel()" class="w-full px-4 py-3 flex items-center justify-between hover:bg-zinc-900/60 active:bg-zinc-900 text-left">
+        <span class="flex items-center gap-3 font-bold text-white"><i class="fa-solid fa-shield-halved text-purple-400 text-base w-5 text-center"></i> Mi nivel</span>
+        <span class="flex items-center gap-2"><span id="perfil-nivel-badge" class="bg-purple-600/30 text-purple-300 border border-purple-500/40 text-[10px] font-black px-2 py-0.5 rounded-full">Lv1</span><i class="fa-solid fa-chevron-right text-zinc-500 text-[10px]"></i></span>
+      </button>
+      <button onclick="abrirModalInvitaciones()" class="w-full px-4 py-3 flex items-center justify-between hover:bg-zinc-900/60 active:bg-zinc-900 text-left">
+        <span class="flex items-center gap-3 font-bold text-white"><i class="fa-solid fa-envelope-open-text text-pink-400 text-base w-5 text-center"></i> Mis invitaciones</span>
+        <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-zinc-400 text-[11px]">Obtener Recompensas</span><i class="fa-solid fa-chevron-right text-zinc-500 text-[10px]"></i></span>
+      </button>
+      <button onclick="abrirModalMisiones()" class="w-full px-4 py-3 flex items-center justify-between hover:bg-zinc-900/60 active:bg-zinc-900 text-left">
+        <span class="flex items-center gap-3 font-bold text-white"><i class="fa-regular fa-calendar-check text-emerald-400 text-base w-5 text-center"></i> Mis misiones</span>
+        <span class="flex items-center gap-2"><span class="text-amber-300 font-bold text-[11px]">🪙 <span id="perfil-misiones-pts">0</span></span><i class="fa-solid fa-chevron-right text-zinc-500 text-[10px]"></i></span>
+      </button>
+      <button onclick="abrirModalViaje()" class="w-full px-4 py-3 flex items-center justify-between hover:bg-zinc-900/60 active:bg-zinc-900 text-left">
+        <span class="flex items-center gap-3 font-bold text-white"><i class="fa-solid fa-suitcase-rolling text-amber-400 text-base w-5 text-center"></i> Mi viaje (<span id="perfil-viaje-count">3</span>)</span>
+        <span class="flex items-center gap-2 text-sm">🇻🇪 🇨🇴 🇦🇷 <i class="fa-solid fa-chevron-right text-zinc-500 text-[10px]"></i></span>
+      </button>
+      <button onclick="abrirModalConfig()" class="w-full px-4 py-3 flex items-center justify-between hover:bg-zinc-900/60 active:bg-zinc-900 text-left">
+        <span class="flex items-center gap-3 font-bold text-white"><i class="fa-solid fa-gear text-zinc-400 text-base w-5 text-center"></i> Configuración</span>
+        <i class="fa-solid fa-chevron-right text-zinc-500 text-[10px]"></i>
+      </button>
+    </div>
+  </section>
 </main>
+
+<!-- BARRA DE NAVEGACIÓN INFERIOR (5 PESTAÑAS + BOTÓN CENTRAL +) -->
+<nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0c0e18]/95 backdrop-blur-md border-t border-zinc-800/90 px-2 py-1.5">
+  <div class="max-w-xl mx-auto grid grid-cols-5 items-center text-center">
+    <button onclick="cambiarVista('modelos')" id="bnav-modelos" class="flex flex-col items-center gap-0.5 text-sky-400">
+      <i class="fa-solid fa-earth-americas text-lg"></i>
+      <span class="text-[9px] font-bold">Descubrir</span>
+    </button>
+    <button onclick="cambiarVista('fiesta')" id="bnav-fiesta" class="flex flex-col items-center gap-0.5 text-zinc-400 hover:text-white">
+      <i class="fa-solid fa-user-group text-lg"></i>
+      <span class="text-[9px] font-bold">Fiesta</span>
+    </button>
+    <div class="flex justify-center">
+      <button onclick="abrirSheetCrear()" class="-mt-5 w-12 h-12 rounded-full bg-gradient-to-tr from-pink-600 via-rose-500 to-amber-400 text-white shadow-lg shadow-pink-600/40 flex items-center justify-center text-xl border-4 border-[#08090f] active:scale-90 transition">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </div>
+    <button onclick="cambiarVista('parati')" id="bnav-parati" class="flex flex-col items-center gap-0.5 text-zinc-400 hover:text-white">
+      <i class="fa-solid fa-circle-play text-lg"></i>
+      <span class="text-[9px] font-bold">Para ti</span>
+    </button>
+    <button onclick="cambiarVista('perfil')" id="bnav-perfil" class="relative flex flex-col items-center gap-0.5 text-zinc-400 hover:text-white">
+      <div class="relative">
+        <i class="fa-solid fa-comment-dots text-lg"></i>
+        <span id="nav-msg-badge" class="hidden absolute -top-1 -right-2 bg-rose-600 text-white text-[8px] font-black px-1 rounded-full">0</span>
+      </div>
+      <span class="text-[9px] font-bold">Perfil</span>
+    </button>
+  </div>
+</nav>
 
 <!-- SHOWROOM -->
 <div id="modal-showroom" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-2">
@@ -462,6 +667,198 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   </div>
 </div>
 
-<script src="app.js"></script>
+<!-- ACTION SHEET CENTRAL (+ LIVE / SALA DE FIESTA) -->
+<div id="modal-crear-sheet" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-end justify-center" onclick="if(event.target===this)cerrarSheetCrear()">
+  <div class="bg-[#121422] border-t border-pink-500/40 rounded-t-3xl w-full max-w-md p-6 pb-8 shadow-2xl">
+    <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-5"></div>
+    <div class="grid grid-cols-2 gap-4 text-center">
+      <button onclick="cerrarSheetCrear();abrirStudioModelo()" class="flex flex-col items-center gap-2 p-4 rounded-2xl bg-zinc-900/80 border border-purple-500/30 hover:border-purple-400 active:scale-95 transition">
+        <div class="w-14 h-14 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl"><i class="fa-solid fa-video"></i></div>
+        <span class="text-xs font-black text-white">Live</span>
+        <span class="text-[10px] text-zinc-400">Transmitir con tu cámara</span>
+      </button>
+      <button onclick="cerrarSheetCrear();abrirCrearSalaFiesta()" class="flex flex-col items-center gap-2 p-4 rounded-2xl bg-zinc-900/80 border border-pink-500/30 hover:border-pink-400 active:scale-95 transition">
+        <div class="w-14 h-14 rounded-full bg-pink-500/20 text-pink-400 flex items-center justify-center text-2xl"><i class="fa-solid fa-house-signal"></i></div>
+        <span class="text-xs font-black text-white">Sala de fiesta</span>
+        <span class="text-[10px] text-zinc-400">Crear sala grupal en vivo</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PERFIL DETALLADO DE CREADORA (ÁLBUM + MENSAJE + VIDEOLLAMADA) -->
+<div id="modal-perfil-creadora" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-2">
+  <div class="bg-[#0e101a] border border-pink-500/40 rounded-3xl max-w-md w-full max-h-[92vh] flex flex-col overflow-hidden relative shadow-2xl">
+    <div class="relative h-64 bg-black shrink-0 overflow-hidden">
+      <img id="cp-cover" src="" class="w-full h-full object-cover">
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0e101a] via-transparent to-black/40"></div>
+      <button onclick="cerrarPerfilCreadora()" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center border border-white/20"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+      <div class="absolute top-3 right-3 flex gap-2">
+        <button onclick="alertar('⚠️ Reporte enviado para revisión.')" class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center text-xs"><i class="fa-solid fa-triangle-exclamation"></i></button>
+        <button onclick="abrirShowDesdePerfil()" class="w-8 h-8 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 flex items-center justify-center text-xs"><i class="fa-solid fa-gem"></i></button>
+      </div>
+      <!-- MINI PREVIEW PIP -->
+      <div class="absolute right-3 top-14 w-20 h-28 rounded-xl overflow-hidden border-2 border-pink-500/70 shadow-xl bg-black">
+        <img id="cp-pip" src="" class="w-full h-full object-cover live-motion">
+        <span class="absolute top-1 left-1 bg-red-600 text-[7px] font-black text-white px-1 rounded">LIVE</span>
+      </div>
+      <div id="cp-album-counter" class="absolute bottom-3 right-3 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">1/4</div>
+    </div>
+
+    <div class="p-4 overflow-y-auto space-y-3 flex-1 -mt-8 relative z-10">
+      <div class="flex items-end justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr from-amber-400 via-pink-500 to-rose-500 shadow-lg shrink-0">
+            <img id="cp-avatar" src="" class="w-full h-full rounded-full object-cover border-2 border-[#0e101a]">
+          </div>
+          <div>
+            <h3 id="cp-name" class="text-base font-black text-white flex items-center gap-1.5"></h3>
+            <div class="flex flex-wrap items-center gap-1 mt-1">
+              <span id="cp-lv" class="bg-purple-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">Lv6</span>
+              <span id="cp-age" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-bold px-1.5 py-0.5 rounded-full">♀ 24</span>
+              <span class="bg-sky-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">📺 Live</span>
+            </div>
+          </div>
+        </div>
+        <button id="cp-follow-btn" onclick="toggleSeguirCreadora()" class="bg-pink-600 hover:bg-pink-500 text-white text-xs font-black px-3 py-1.5 rounded-full shadow shrink-0 active:scale-95">+ Seguir</button>
+      </div>
+
+      <p id="cp-bio" class="text-xs text-zinc-300 leading-relaxed"></p>
+
+      <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+        <span id="cp-country" class="bg-zinc-900 border border-zinc-700 text-zinc-200 px-2.5 py-1 rounded-full"></span>
+        <span id="cp-city" class="bg-zinc-900 border border-zinc-700 text-rose-300 px-2.5 py-1 rounded-full"></span>
+        <span id="cp-lang" class="bg-zinc-900 border border-zinc-700 text-sky-300 px-2.5 py-1 rounded-full"></span>
+      </div>
+
+      <div>
+        <div class="text-xs font-black text-white mb-1.5">Álbum</div>
+        <div id="cp-album-grid" class="grid grid-cols-4 gap-1.5"></div>
+      </div>
+    </div>
+
+    <div class="p-3 bg-[#0a0c14] border-t border-zinc-800 grid grid-cols-2 gap-2 shrink-0">
+      <button onclick="abrirChatDesdePerfil()" class="bg-gradient-to-r from-sky-500 to-cyan-500 text-white font-black py-2.5 rounded-2xl text-xs shadow flex items-center justify-center gap-1.5 active:scale-95">
+        <i class="fa-regular fa-comment-dots"></i> Enviar mensaje
+      </button>
+      <button onclick="abrirShowDesdePerfil()" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black py-2 rounded-2xl text-xs shadow flex flex-col items-center justify-center leading-tight active:scale-95">
+        <span class="flex items-center gap-1"><i class="fa-solid fa-video"></i> Videollamada</span>
+        <span id="cp-rate" class="text-[9px] text-pink-100 font-mono">💎 60/min</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SALA DE FIESTA MULTIUSUARIO -->
+<div id="modal-party-room" class="fixed inset-0 z-50 bg-black/95 backdrop-blur hidden items-center justify-center p-2">
+  <div class="bg-[#0e101a] border border-purple-500/50 rounded-3xl max-w-2xl w-full h-[88vh] flex flex-col overflow-hidden relative shadow-2xl">
+    <div class="p-3 border-b border-zinc-800 flex items-center justify-between bg-[#121422]">
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">EN VIVO</span>
+          <h3 id="party-room-title" class="text-sm font-black text-white">Sala de Fiesta</h3>
+        </div>
+        <div id="party-room-meta" class="text-[10px] text-zinc-400">🇻🇪 Venezuela • 👥 12 en sala</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="abrirModalInvitaciones()" class="bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full">Invitar</button>
+        <button onclick="cerrarPartyRoom()" class="w-7 h-7 rounded-full bg-zinc-800 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <!-- 8 ASIENTOS DE VOZ/VIDEO EN FIESTA -->
+    <div id="party-seats-grid" class="p-3 grid grid-cols-4 gap-2 bg-gradient-to-b from-purple-950/30 to-[#0e101a] border-b border-zinc-800"></div>
+
+    <!-- CHAT EN VIVO DE LA SALA DE FIESTA -->
+    <div id="party-chat-messages" class="flex-1 p-3 overflow-y-auto space-y-1.5 text-xs"></div>
+
+    <div class="p-2 bg-zinc-950 border-t border-zinc-800 flex gap-1.5 overflow-x-auto text-[10px] font-bold">
+      <button onclick="enviarRegaloParty(20,'🌹 Rosa Party')" class="bg-pink-950/70 border border-pink-500/40 text-pink-200 px-2.5 py-1 rounded-full shrink-0">🌹 Rosa 💎20</button>
+      <button onclick="enviarRegaloParty(50,'🍾 Champagne')" class="bg-amber-950/70 border border-amber-500/40 text-amber-200 px-2.5 py-1 rounded-full shrink-0">🍾 Champagne 💎50</button>
+      <button onclick="enviarRegaloParty(100,'👑 Corona Fiesta')" class="bg-purple-950/70 border border-purple-500/40 text-purple-200 px-2.5 py-1 rounded-full shrink-0">👑 Corona 💎100</button>
+      <button onclick="tomarAsientoParty()" class="bg-emerald-600 text-white px-2.5 py-1 rounded-full shrink-0 ml-auto">🎙️ Subir al Mic</button>
+    </div>
+    <form onsubmit="enviarMensajeParty(event)" class="p-2.5 bg-[#0a0c14] border-t border-zinc-800 flex gap-2">
+      <input type="text" id="party-chat-input" placeholder="Di algo en la sala de fiesta..." class="inpt">
+      <button type="submit" class="bg-purple-600 text-white px-3 rounded-xl text-xs font-bold"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL CREAR SALA DE FIESTA -->
+<div id="modal-crear-fiesta" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-pink-500/40 rounded-2xl max-w-xs w-full p-4 shadow-2xl relative">
+    <button onclick="$('modal-crear-fiesta').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+    <h3 class="text-sm font-black text-white mb-3"><i class="fa-solid fa-house-signal text-pink-400 mr-1"></i> Crear Sala de Fiesta</h3>
+    <form onsubmit="crearSalaFiestaSubmit(event)" class="space-y-2.5">
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Nombre de la Sala</label><input type="text" id="new-party-title" required placeholder="Ej. Fiesta VIP Nocturna 🔥" class="inpt"></div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">País</label>
+        <select id="new-party-country" class="inpt">
+          <option value="Venezuela">🇻🇪 Venezuela</option>
+          <option value="Colombia">🇨🇴 Colombia</option>
+          <option value="Argentina">🇦🇷 Argentina</option>
+          <option value="Brasil">🇧🇷 Brasil</option>
+        </select>
+      </div>
+      <button type="submit" class="w-full btn-p py-2 text-xs shadow">Abrir Sala de Fiesta Ahora</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL MENSAJES DIRECTOS (BANDEJA + CHAT 1 A 1) -->
+<div id="modal-mensajes" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-2">
+  <div class="bg-[#0e101a] border border-sky-500/40 rounded-3xl max-w-lg w-full h-[80vh] flex flex-col overflow-hidden relative shadow-2xl">
+    <div class="p-3 border-b border-zinc-800 flex items-center justify-between bg-[#121422]">
+      <div class="flex items-center gap-2">
+        <button id="dm-back-btn" onclick="volverBandejaDM()" class="hidden text-zinc-300 text-xs px-2 py-1 bg-zinc-800 rounded-lg"><i class="fa-solid fa-chevron-left"></i></button>
+        <h3 id="dm-header-title" class="text-sm font-black text-white"><i class="fa-regular fa-comment-dots text-sky-400 mr-1"></i> Mensajes Directos</h3>
+      </div>
+      <button onclick="$('modal-mensajes').classList.add('hidden')" class="w-7 h-7 rounded-full bg-zinc-800 text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="dm-inbox-list" class="flex-1 overflow-y-auto divide-y divide-zinc-800/70 p-2 space-y-1"></div>
+    <div id="dm-thread-box" class="hidden flex-1 flex flex-col overflow-hidden">
+      <div id="dm-thread-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
+      <form onsubmit="enviarMensajeDM(event)" class="p-2.5 bg-[#0a0c14] border-t border-zinc-800 flex gap-2">
+        <input type="text" id="dm-input" placeholder="Escribe un mensaje privado..." class="inpt">
+        <button type="submit" class="bg-sky-500 text-white px-3 rounded-xl text-xs font-bold"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MIS MISIONES & CHECK-IN DIARIO -->
+<div id="modal-misiones" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-emerald-500/40 rounded-2xl max-w-sm w-full p-4 shadow-2xl relative space-y-3">
+    <button onclick="$('modal-misiones').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+    <h3 class="text-sm font-black text-white flex items-center gap-2"><i class="fa-solid fa-calendar-check text-emerald-400"></i> Mis Misiones & Check-in</h3>
+    <div id="misiones-list" class="space-y-2 text-xs"></div>
+  </div>
+</div>
+
+<!-- MODAL MIS INVITACIONES (15,000 DIAMANTES) -->
+<div id="modal-invitaciones" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-sky-500/40 rounded-2xl max-w-sm w-full p-4 shadow-2xl relative text-center space-y-3">
+    <button onclick="$('modal-invitaciones').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+    <div class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-400 mx-auto flex items-center justify-center text-2xl border border-sky-500/40">🎁</div>
+    <h3 class="text-sm font-black text-white">Invita Amigos y Gana Diamantes</h3>
+    <p class="text-[11px] text-zinc-300">Comparte tu enlace de invitación. Por cada amigo que entre ganas <b class="text-amber-300">+150 Diamantes</b> (hasta 15,000).</p>
+    <div class="bg-zinc-950 p-2.5 rounded-xl border border-zinc-800 text-[11px] font-mono text-sky-300 break-all" id="invite-link-box">https://cam-chat-five.vercel.app/?ref=VIP</div>
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick="copiarEnlaceInvitacion()" class="bg-sky-500 text-white font-black py-2 rounded-xl text-xs shadow active:scale-95">Copiar Enlace</button>
+      <button onclick="reclamarBonoInvitacion()" class="bg-amber-500 text-zinc-950 font-black py-2 rounded-xl text-xs shadow active:scale-95">Reclamar +150 💎</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MI NIVEL / MI VIAJE / RANKING / CONFIGURACIÓN / FRIJOLES -->
+<div id="modal-info-extra" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-purple-500/40 rounded-2xl max-w-sm w-full p-4 shadow-2xl relative space-y-3">
+    <button onclick="$('modal-info-extra').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+    <h3 id="extra-modal-title" class="text-sm font-black text-white"></h3>
+    <div id="extra-modal-body" class="text-xs text-zinc-300 space-y-2"></div>
+  </div>
+</div>
+
+<script src="app.js?v=3"></script>
 </body>
 </html>
