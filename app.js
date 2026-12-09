@@ -48,14 +48,20 @@ function renderModelos(){
   });
   if(list.length===0){
     const hasFilters=(fLang!=="all"||fPais!=="all"||subTabDesc!=="descubrir");
+    const isAdmOrMod=user&&(isModel(user.rol)||isAdmin(user.email,user.rol));
+    const actionBtns=user
+      ?(isAdmOrMod
+        ?'<button onclick="abrirStudioModelo()" class="btn-p px-4 py-2 text-xs shadow">🔴 Activar mi Cámara en Vivo</button>'
+        :'<button onclick="emparejarAlAzar()" class="btn-p px-4 py-2 text-xs shadow">⚡ Emparejamiento Gratis</button>')
+      :'<button onclick="mostrarModalAuth(\'reg\')" class="btn-p px-4 py-2 text-xs shadow">✨ Registro (Espectador o Modelo)</button>'+
+       '<button onclick="mostrarModalAuth(\'login\')" class="bg-zinc-900 border border-pink-500/40 text-pink-300 font-bold px-3.5 py-2 rounded-xl text-xs">🔑 ¿Ya tienes cuenta? Inicia sesión</button>';
     g.innerHTML='<div class="col-span-2 md:col-span-4 text-center py-10 px-4 bg-[#111320] rounded-2xl border border-pink-500/30 space-y-3">'+
       '<div class="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-500/40 text-pink-400 mx-auto flex items-center justify-center text-xl"><i class="fa-solid fa-video"></i></div>'+
       '<div><h3 class="text-sm font-black text-white">'+(hasFilters?'No hay modelos con este filtro':'Aún no hay modelos conectadas en vivo')+'</h3>'+
-      '<p class="text-[11px] text-zinc-400 mt-1 max-w-sm mx-auto">'+(hasFilters?'Prueba cambiando el idioma o país para ver a las streamers disponibles.':'Aquí solo aparecen modelos y streamers reales registradas en la plataforma.')+'</p></div>'+
+      '<p class="text-[11px] text-zinc-400 mt-1 max-w-sm mx-auto">'+(hasFilters?'Prueba cambiando el idioma o país para ver a las streamers disponibles.':'Regístrate gratis y elige si quieres entrar como Espectador o Modelo.')+'</p></div>'+
       '<div class="flex flex-wrap justify-center gap-2">'+
         (hasFilters?'<button onclick="$(\'filtro-idioma\').value=\'all\';$(\'filtro-pais\').value=\'all\';cambiarSubTabDescubrir(\'descubrir\')" class="bg-zinc-800 text-white font-bold px-3 py-1.5 rounded-xl text-xs">Ver todas</button>':'')+
-        '<button onclick="mostrarModalAuth(\'reg\')" class="btn-p px-3.5 py-2 text-xs shadow">💄 Registrarme como Modelo</button>'+
-        '<button onclick="abrirStudioModelo()" class="bg-zinc-900 border border-pink-500/40 text-pink-300 font-bold px-3.5 py-2 rounded-xl text-xs">🎥 Activar mi Cámara</button>'+
+        actionBtns+
       '</div></div>';
   }else{
     g.innerHTML=list.map(m=>{
@@ -81,12 +87,14 @@ function updateUI(u){
   pill.classList.toggle("hidden",!u);
   const mBanner=$("model-top-banner");
   const aBanner=$("admin-top-banner");
+  const pBtn=$("btn-panel-control");
+  const badge=$("active-user-badge");
   if(u){
     pill.classList.add("flex");
     $("header-tokens-val").textContent=u.tokens_balance??0;
     const isAdm=isAdmin(u.email,u.rol);
     const isM=isModel(u.rol);
-    const badge=$("active-user-badge");
+    if(pBtn){pBtn.classList.toggle("hidden",!isAdm);if(isAdm)pBtn.classList.add("flex");else pBtn.classList.remove("flex");}
     badge.classList.remove("hidden");
     if(isAdm){
       badge.textContent="👑 MASTER";badge.className="px-1 py-0.2 rounded text-[8px] font-black bg-amber-500 text-zinc-950";
@@ -105,6 +113,8 @@ function updateUI(u){
       aBanner.classList.add("hidden");mBanner.classList.add("hidden");
     }
   }else{
+    if(badge){badge.classList.add("hidden");badge.textContent="";}
+    if(pBtn){pBtn.classList.add("hidden");pBtn.classList.remove("flex");}
     aBanner.classList.add("hidden");mBanner.classList.add("hidden");
     if(unsubSelf){unsubSelf();unsubSelf=null;}
     if(unsubAdminUsers){unsubAdminUsers();unsubAdminUsers=null;}
@@ -112,6 +122,7 @@ function updateUI(u){
     if(unsubAdminRecharges){unsubAdminRecharges();unsubAdminRecharges=null;}
     if(unsubModelGifts){unsubModelGifts();unsubModelGifts=null;}
   }
+  renderModelos();
   syncPerfilUI();
 }
 
@@ -156,6 +167,14 @@ function tabAuth(t){
   $("tab-login").className=isL?"flex-1 pb-1.5 text-xs font-bold text-pink-400 border-b-2 border-pink-500":"flex-1 pb-1.5 text-xs font-bold text-zinc-400";
   $("tab-registro").className=!isL?"flex-1 pb-1.5 text-xs font-bold text-pink-400 border-b-2 border-pink-500":"flex-1 pb-1.5 text-xs font-bold text-zinc-400";
   $("f-login").classList.toggle("hidden",!isL);$("f-reg").classList.toggle("hidden",isL);
+}
+
+function seleccionarRolReg(rol){
+  const isM=(rol==="Modelo");
+  if($("reg-rol"))$("reg-rol").value=isM?"Modelo":"Usuario";
+  const bU=$("btn-rol-usuario"),bM=$("btn-rol-modelo");
+  if(bU)bU.className=!isM?"p-2 rounded-xl border-2 border-pink-500 bg-pink-500/15 text-left transition":"p-2 rounded-xl border border-zinc-700 bg-zinc-900/90 text-left transition";
+  if(bM)bM.className=isM?"p-2 rounded-xl border-2 border-pink-500 bg-pink-500/15 text-left transition":"p-2 rounded-xl border border-zinc-700 bg-zinc-900/90 text-left transition";
 }
 
 function authErrMsg(e){
@@ -694,7 +713,11 @@ function iniciarEscuchaUsuariosAdmin(){
         return '<tr class="hover:bg-zinc-800/40"><td class="py-2 px-2 font-bold text-white">'+escHtml(u.nombre||"Modelo")+'</td><td class="py-2 px-2 text-[10px] text-zinc-400 font-mono">'+escHtml(u.correo||"-")+'</td><td class="py-2 px-2 text-[10px] font-bold '+(u.en_vivo?"text-red-400":"text-zinc-400")+'">'+(u.en_vivo?"🔴 EN VIVO":"Offline")+'</td><td class="py-2 px-2 text-amber-400 font-mono font-bold">🪙 '+tg+'</td><td class="py-2 px-2 text-emerald-400 font-mono font-bold">$'+usd+'</td><td class="py-2 px-2 text-right"><button onclick="entrarShowReal(\''+u.id+'\',\''+escHtml(u.nombre||"Modelo")+'\','+(u.costo_minuto||60)+')" class="bg-pink-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">VER SALA</button></td></tr>';
       }).join(""):'<tr><td colspan="6" class="py-4 text-center text-zinc-500">No hay modelos registradas aún.</td></tr>';
     }
-  },()=>{});
+  },err=>{
+    const msg=err&&err.code==="permission-denied"?"Inicia sesión con tu cuenta de administrador ("+ADMIN+") para ver usuarios.":"Error cargando usuarios: "+((err&&err.message)||"");
+    if($("panel-espectadores-tbody"))$("panel-espectadores-tbody").innerHTML='<tr><td colspan="5" class="py-4 text-center text-red-400">'+escHtml(msg)+'</td></tr>';
+    if($("panel-modelos-tbody"))$("panel-modelos-tbody").innerHTML='<tr><td colspan="6" class="py-4 text-center text-red-400">'+escHtml(msg)+'</td></tr>';
+  });
 
   if(unsubAdminRecharges)unsubAdminRecharges();
   unsubAdminRecharges=db.collection("Recargas").where("estado","==","pendiente").onSnapshot(snap=>{
@@ -1090,7 +1113,14 @@ window.addEventListener("DOMContentLoaded",()=>{
       if(db){
         try{
           const snap=await db.collection("Usuarios").doc(uid).get();
-          if(snap.exists)d=snap.data();
+          if(snap.exists){d=snap.data();}
+          else if(em){
+            const baseNom=(fbUser.displayName||em.split("@")[0]||"Usuario").trim();
+            const safeNom=isAdm?"Kervin Admin":(baseNom.length>=2?baseNom.slice(0,40):(baseNom+" VIP").slice(0,40));
+            const newDoc={nombre:safeNom,correo:em,rol:isAdm?"Administrador":"Usuario",tokens_balance:isAdm?99999:100,tokens_ganados:0,en_vivo:false,costo_minuto:60,creado_en:new Date().toISOString()};
+            await db.collection("Usuarios").doc(uid).set(newDoc);
+            d=newDoc;
+          }
         }catch(e){}
       }
       updateUI({uid,email:em,nombre:d.nombre||fbUser.displayName||em.split("@")[0],rol:isAdm?"Administrador":(d.rol||"Usuario"),tokens_balance:isAdm?99999:(d.tokens_balance??100),tokens_ganados:d.tokens_ganados||0});

@@ -74,7 +74,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
         <i class="fa-brands fa-android text-xs text-emerald-100"></i><span class="hidden md:inline">Descargar</span><span>APK</span>
       </button>
 
-      <button id="btn-panel-control" onclick="cambiarVista('admin')" title="Panel de Control" class="bg-gradient-to-r from-purple-800 to-pink-700 hover:from-purple-700 hover:to-pink-600 text-white font-black px-2 py-1 rounded-lg text-[11px] shadow flex items-center gap-1 active:scale-95">
+      <button id="btn-panel-control" onclick="cambiarVista('admin')" title="Panel de Control" class="hidden bg-gradient-to-r from-purple-800 to-pink-700 hover:from-purple-700 hover:to-pink-600 text-white font-black px-2 py-1 rounded-lg text-[11px] shadow items-center gap-1 active:scale-95">
         <i class="fa-solid fa-sliders text-amber-300"></i><span class="hidden sm:inline">Panel</span>
       </button>
 
@@ -650,28 +650,37 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   <div class="bg-[#121422] border border-pink-500/40 rounded-2xl max-w-xs w-full p-4 shadow-2xl relative">
     <button onclick="document.getElementById('modal-auth').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
     <div class="flex border-b border-zinc-800 mb-3">
-      <button id="tab-login" onclick="tabAuth('login')" class="flex-1 pb-1.5 text-xs font-bold text-pink-400 border-b-2 border-pink-500">Ingresar</button>
-      <button id="tab-registro" onclick="tabAuth('reg')" class="flex-1 pb-1.5 text-xs font-bold text-zinc-400">Crear Cuenta</button>
+      <button id="tab-login" onclick="tabAuth('login')" class="flex-1 pb-1.5 text-xs font-bold text-pink-400 border-b-2 border-pink-500">Iniciar Sesión</button>
+      <button id="tab-registro" onclick="tabAuth('reg')" class="flex-1 pb-1.5 text-xs font-bold text-zinc-400">Registro</button>
     </div>
     <div id="auth-err" class="hidden mb-2 p-1.5 rounded text-xs bg-red-950 border border-red-500 text-red-200"></div>
     <form id="f-login" onsubmit="procesarLogin(event)" class="space-y-2">
       <div><label class="block text-[10px] text-zinc-300 mb-0.5">Correo</label><input type="email" id="login-email" required placeholder="tu@correo.com" class="inpt"></div>
       <div><label class="block text-[10px] text-zinc-300 mb-0.5">Contraseña (mín. 6 caracteres)</label><input type="password" id="login-pass" required minlength="6" placeholder="••••••••" class="inpt"></div>
-      <button type="submit" class="w-full btn-p py-2 text-xs shadow">Ingresar</button>
-      <button type="button" onclick="recuperarPassword()" class="w-full text-[11px] text-zinc-400 hover:text-pink-300 py-1">¿Olvidaste tu contraseña? Restablecer</button>
+      <button type="submit" class="w-full btn-p py-2 text-xs shadow">Iniciar Sesión</button>
+      <button type="button" onclick="recuperarPassword()" class="w-full text-[11px] text-zinc-400 hover:text-pink-300 py-0.5">¿Olvidaste tu contraseña? Restablecer</button>
+      <div class="pt-1 border-t border-zinc-800 text-center text-[11px] text-zinc-400">¿No tienes cuenta? <button type="button" onclick="tabAuth('reg')" class="text-pink-400 font-bold hover:underline">Regístrate aquí</button></div>
     </form>
     <form id="f-reg" onsubmit="procesarReg(event)" class="space-y-2 hidden">
-      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Nombre o Alias Artístico</label><input type="text" id="reg-nom" required maxlength="40" placeholder="Ej. Camila Star" class="inpt"></div>
-      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Correo</label><input type="email" id="reg-mail" required placeholder="tu@correo.com" class="inpt"></div>
       <div>
-        <label class="block text-[10px] text-zinc-300 mb-0.5">Tipo de Cuenta</label>
-        <select id="reg-rol" class="inpt cursor-pointer">
-          <option value="Usuario">👤 Espectador VIP (Ver Shows)</option>
-          <option value="Modelo">💄 Modelo Streamer (Transmitir en Vivo)</option>
-        </select>
+        <label class="block text-[10px] text-zinc-300 mb-1">¿Cómo deseas entrar?</label>
+        <input type="hidden" id="reg-rol" value="Usuario">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-rol-usuario" onclick="seleccionarRolReg('Usuario')" class="p-2 rounded-xl border-2 border-pink-500 bg-pink-500/15 text-left transition">
+            <div class="text-xs font-black text-white">👤 Espectador</div>
+            <div class="text-[9px] text-zinc-300 mt-0.5">Ver shows y chatear</div>
+          </button>
+          <button type="button" id="btn-rol-modelo" onclick="seleccionarRolReg('Modelo')" class="p-2 rounded-xl border border-zinc-700 bg-zinc-900/90 text-left transition">
+            <div class="text-xs font-black text-zinc-200">💄 Modelo</div>
+            <div class="text-[9px] text-zinc-400 mt-0.5">Transmitir en vivo</div>
+          </button>
+        </div>
       </div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Nombre o Alias</label><input type="text" id="reg-nom" required maxlength="40" placeholder="Tu nombre o alias" class="inpt"></div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Correo</label><input type="email" id="reg-mail" required placeholder="tu@correo.com" class="inpt"></div>
       <div><label class="block text-[10px] text-zinc-300 mb-0.5">Contraseña (mín. 6 caracteres)</label><input type="password" id="reg-pw" required minlength="6" placeholder="Mínimo 6 caracteres" class="inpt"></div>
       <button type="submit" class="w-full btn-p py-2 text-xs shadow">Crear Mi Cuenta</button>
+      <div class="pt-1 border-t border-zinc-800 text-center text-[11px] text-zinc-400">¿Ya tienes cuenta? <button type="button" onclick="tabAuth('login')" class="text-pink-400 font-bold hover:underline">Inicia sesión</button></div>
     </form>
   </div>
 </div>
@@ -868,6 +877,6 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   </div>
 </div>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
