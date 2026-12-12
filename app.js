@@ -2,7 +2,7 @@ let M=[];
 const DEFAULT_STAGE_SVG="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="50%" stop-color="#3b0764"/><stop offset="100%" stop-color="#090a12"/></linearGradient></defs><rect width="400" height="520" fill="url(#g)"/><circle cx="200" cy="210" r="64" fill="rgba(236,72,153,0.18)" stroke="rgba(236,72,153,0.45)" stroke-width="2"/><text x="200" y="226" font-size="48" text-anchor="middle" fill="#f472b6">🎥</text><text x="200" y="315" font-size="18" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#e2e8f0">CamChat LIVE</text></svg>');
 
 const $=(id)=>document.getElementById(id);
-const fConfig={apiKey:"AIzaSyDLVDVzc6w9S68BvL7H_b_95vF9yvIsGgo",authDomain:"camchat-900d6.firebaseapp.com",projectId:"camchat-900d6"};
+const fConfig={apiKey:"AIzaSyDZvXxOL8Klbg_Q2CfEZjukWbx9DCZcXkQ",authDomain:"camchat-900d6.firebaseapp.com",databaseURL:"https://camchat-900d6-default-rtdb.firebaseio.com",projectId:"camchat-900d6",storageBucket:"camchat-900d6.firebasestorage.app",messagingSenderId:"434447301379",appId:"1:434447301379:web:a5571e06a1c69530cb0736"};
 let auth,db,user=null,curShow=null,mediaStream=null,studioInterval=null,liveRealModels=[],streamTimerSecs=600,streamTimerInterval=null,deferredPrompt=null;
 const BEP20="0x29f0f1edd5258ee3b7553bff665df4d1dd811af0";
 try{if(!firebase.apps.length)firebase.initializeApp(fConfig);auth=firebase.auth();db=firebase.firestore();}catch(e){}
