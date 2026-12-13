@@ -37,6 +37,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
 .vibe-anim{animation:vibeFx .12s infinite;filter:drop-shadow(0 0 20px rgba(236,72,153,.9))}
 @keyframes toastSlide{0%{transform:translateY(-100%);opacity:0}10%{transform:translateY(0);opacity:1}90%{transform:translateY(0);opacity:1}100%{transform:translateY(-100%);opacity:0}}
 .toast-gift{animation:toastSlide 4s ease forwards}
+@keyframes partyGiftPop{0%{opacity:0;transform:scale(0.65) translateY(18px)}18%{opacity:1;transform:scale(1.06) translateY(0)}82%{opacity:1;transform:scale(1) translateY(-6px)}100%{opacity:0;transform:scale(0.95) translateY(-24px)}}
+.party-gift-pop{animation:partyGiftPop 2.4s cubic-bezier(0.16,1,0.3,1) forwards}
 .inpt{width:100%;background:#090a12;border:1px solid #3f3f46;border-radius:10px;padding:7px 10px;font-size:12px;color:#fff;outline:none}
 .btn-p{background:linear-gradient(to right,#db2777,#e11d48);color:#fff;font-weight:800;border-radius:10px}
 .mcard{background:#111320;border:1px solid rgba(244,63,94,0.3);border-radius:1rem;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
@@ -271,15 +273,23 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   <!-- PANTALLA 1: DESCUBRIR (CERCA / DESCUBRIR / AMIGOS + FILTROS + EMPAREJAMIENTO) -->
   <section id="vista-modelos" class="space-y-3">
     <!-- SUB-NAVEGACIÓN Y RANKING -->
-    <div class="flex items-center justify-between border-b border-zinc-800/80 pb-2">
-      <div class="flex items-center gap-4 text-sm font-black">
+    <div class="flex items-center justify-between border-b border-zinc-800/80 pb-2 gap-2">
+      <div class="flex items-center gap-3.5 text-sm font-black overflow-x-auto whitespace-nowrap">
         <button onclick="cambiarSubTabDescubrir('cerca')" id="subtab-desc-cerca" class="text-zinc-400 hover:text-white transition">Cerca</button>
         <button onclick="cambiarSubTabDescubrir('descubrir')" id="subtab-desc-descubrir" class="text-sky-400 border-b-2 border-sky-400 pb-0.5">Descubrir</button>
         <button onclick="cambiarSubTabDescubrir('amigos')" id="subtab-desc-amigos" class="text-zinc-400 hover:text-white transition">Amigos</button>
+        <button onclick="cambiarSubTabDescubrir('videos')" id="subtab-desc-videos" class="text-zinc-400 hover:text-white transition flex items-center gap-1">🎬 Videos VIP</button>
       </div>
-      <button onclick="abrirModalRanking()" class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shadow active:scale-95" title="Top Ranking">
+      <button onclick="abrirModalRanking()" class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shadow shrink-0 active:scale-95" title="Top Ranking">
         <i class="fa-solid fa-trophy text-sm"></i>
       </button>
+    </div>
+
+    <!-- SELECTOR DE SALAS: TODAS / NORMAL / +18 VIP -->
+    <div class="flex items-center gap-1.5 p-1 bg-[#121422] border border-zinc-800 rounded-xl text-xs font-bold">
+      <button type="button" onclick="cambiarFiltroCategoria('all')" id="cat-pill-all" class="flex-1 py-1.5 rounded-lg bg-pink-600 text-white font-black transition whitespace-nowrap">Todas</button>
+      <button type="button" onclick="cambiarFiltroCategoria('normal')" id="cat-pill-normal" class="flex-1 py-1.5 rounded-lg text-zinc-300 hover:text-white transition whitespace-nowrap">🌟 Salas Normal</button>
+      <button type="button" onclick="cambiarFiltroCategoria('18+')" id="cat-pill-18+" class="flex-1 py-1.5 rounded-lg text-rose-300 hover:text-white transition whitespace-nowrap">🔞 Salas +18 VIP</button>
     </div>
 
     <!-- FILTROS DE IDIOMA, PAÍS Y EMPAREJAMIENTO ALEATORIO -->
@@ -307,10 +317,10 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
     <div class="rounded-2xl bg-gradient-to-r from-pink-950/70 via-[#121422] to-purple-950/60 border border-pink-500/30 p-3 shadow-xl flex flex-col sm:flex-row justify-between sm:items-center gap-2.5">
       <div>
         <span class="inline-flex items-center gap-1 bg-pink-500/20 text-pink-300 px-2 py-0.5 rounded-full text-[8px] font-bold border border-pink-500/40 mb-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-red-500 ldot"></span> SALAS EN DIRECTO 24/7
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500 ldot"></span> SALAS NORMAL Y +18 VIP 24/7
         </span>
-        <h2 class="text-sm sm:text-lg font-black text-white">Transmisiones <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-amber-300">VIP & Sensual</span></h2>
-        <p class="text-[10px] text-zinc-300">10 min libres • Videollamadas 1 a 1, gestos en vivo & BEP-20.</p>
+        <h2 class="text-sm sm:text-lg font-black text-white">Transmisiones <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-amber-300">En Vivo & Videos VIP</span></h2>
+        <p class="text-[10px] text-zinc-300">Salas abiertas, salas exclusivas +18 con entrada en diamantes y videos de pago.</p>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
         <button onclick="emparejamientoAleatorio()" class="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-zinc-950 font-black px-2.5 py-1.5 rounded-xl text-[11px] shadow flex items-center gap-1 active:scale-95">
@@ -322,6 +332,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
     </div>
 
     <div id="grid-modelos" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+    <div id="grid-videos-vip" class="hidden grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
   </section>
 
   <!-- PANTALLA 2: SALA DE FIESTA (GRUPOS EN VIVO + INVITACIONES) -->
@@ -503,9 +514,10 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       <img id="stream-img" src="" alt="Stream" class="w-full h-full object-cover live-motion">
       <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none"></div>
 
-      <!-- CONTADOR 10 MINUTOS -->
-      <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 text-xs z-20">
+      <!-- CONTADOR 10 MINUTOS + CATEGORÍA SALA -->
+      <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 text-xs z-20 flex-wrap pr-10">
         <span class="bg-red-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white ldot"></span> EN VIVO</span>
+        <span id="stream-cat-badge" class="bg-emerald-500/90 text-zinc-950 text-[8px] font-black px-2 py-0.5 rounded-full">🌟 SALA NORMAL</span>
         <div onclick="mostrarModalBEP20()" class="bg-black/75 border border-amber-500/60 text-amber-300 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold flex items-center gap-1 cursor-pointer shadow">
           <i class="fa-solid fa-clock text-amber-400"></i> <span id="stream-timer-val">10:00</span>
           <span class="text-[7px] bg-amber-500 text-black px-1 rounded font-black">+ Recargar</span>
@@ -513,89 +525,190 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       </div>
 
       <div id="floating-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
-      <div id="model-gesture-badge" class="hidden absolute top-10 left-2.5 z-30 bg-pink-950/90 border border-pink-400 text-pink-200 text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur shadow-xl transition-all"></div>
+      <div id="model-gesture-badge" class="hidden absolute top-11 left-2.5 z-30 bg-pink-950/90 border border-pink-400 text-pink-200 text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur shadow-xl transition-all"></div>
 
       <!-- GESTOS DIRECTOS -->
-      <div class="absolute bottom-11 left-2.5 right-2.5 flex gap-1 z-20 overflow-x-auto pb-0.5">
-        <button type="button" onclick="pedirGesto('beso')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[9px] px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">💋 Beso</button>
-        <button type="button" onclick="pedirGesto('guiño')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[9px] px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">😉 Guiño</button>
-        <button type="button" onclick="pedirGesto('baile')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[9px] px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">💃 Baile</button>
-        <button type="button" onclick="pedirGesto('acercar')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[9px] px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">🔥 Acercar</button>
+      <div class="absolute bottom-20 left-2.5 right-2.5 flex gap-1.5 z-20 overflow-x-auto pb-0.5">
+        <button type="button" onclick="pedirGesto('saludo')" class="bg-black/75 hover:bg-pink-900 border border-white/20 text-white text-[10px] px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">👋 Saludo</button>
+        <button type="button" onclick="pedirGesto('beso')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[10px] px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">💋 Beso</button>
+        <button type="button" onclick="pedirGesto('guiño')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[10px] px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">😉 Sonrisa</button>
+        <button type="button" onclick="pedirGesto('baile')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[10px] px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">💃 Baile</button>
       </div>
 
-      <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between">
-        <div><h4 id="stream-model-name" class="text-sm font-black text-white"></h4><p id="stream-model-tag" class="text-[9px] text-pink-300 font-bold">Lencería VIP</p></div>
-        <button onclick="mostrarModalBEP20()" class="bg-amber-500 text-zinc-950 font-black px-2 py-1 rounded-lg text-xs shadow flex items-center gap-1"><i class="fa-brands fa-bitcoin"></i> BEP-20</button>
+      <!-- BARRA INFERIOR DE META, PROPINA Y PRIVADO (ESTILO CLUB VIP) -->
+      <div class="absolute bottom-2 left-2.5 right-2.5 space-y-1.5 z-20">
+        <div class="flex items-end justify-between gap-2">
+          <div class="min-w-0">
+            <h4 id="stream-model-name" class="text-sm font-black text-white truncate"></h4>
+            <p id="stream-model-tag" class="text-[9px] text-pink-300 font-bold">Show en Vivo VIP</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="abrirLuckyRace()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2.5 py-1.5 rounded-full text-[10px] shadow flex items-center gap-1 active:scale-95" title="Lucky Race · Carreras">
+              🏎️ Race
+            </button>
+            <button onclick="abrirModalVideosCreadoraShow()" class="bg-zinc-900/90 border border-pink-400/50 text-pink-200 font-black px-2.5 py-1.5 rounded-full text-[10px] shadow flex items-center gap-1 active:scale-95">
+              🎬 <span id="stream-videos-count">0</span>
+            </button>
+            <button onclick="abrirDrawerRegalos()" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black px-3 py-1.5 rounded-full text-[11px] shadow flex items-center gap-1 active:scale-95">
+              <i class="fa-solid fa-coins"></i> Propina
+            </button>
+            <button onclick="activarShowPrivado()" id="stream-private-btn" class="bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 font-black px-3 py-1.5 rounded-full text-[11px] shadow flex items-center gap-1 active:scale-95">
+              👑 Privado
+            </button>
+          </div>
+        </div>
+        <div class="bg-black/70 border border-white/10 rounded-full px-3 py-1 flex items-center justify-between gap-2 text-[10px]">
+          <span class="text-amber-300 font-bold truncate">🎯 <span id="stream-goal-text">Nuevo objetivo en sala</span></span>
+          <span id="stream-goal-progress" class="font-mono text-zinc-300 shrink-0 tabular-nums">0 / 5,000 💎</span>
+        </div>
       </div>
 
       <!-- OVERLAY 10 MINUTOS EXPIRADOS -->
       <div id="stream-time-expired" class="hidden absolute inset-0 z-40 bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center">
-        <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mb-2 border border-amber-500/40 animate-pulse"><i class="fa-solid fa-hourglass-end"></i></div>
+        <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mb-2 border border-amber-500/40"><i class="fa-solid fa-hourglass-end"></i></div>
         <h3 class="text-base font-black text-white">¡Tus 10 Minutos Han Finalizado!</h3>
-        <p class="text-xs text-zinc-300 max-w-xs mt-1">Para seguir viendo la transmisión en directo y desbloquear regalos íntimos, recarga a la dirección BEP-20.</p>
-        <button onclick="mostrarModalBEP20()" class="mt-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-black px-4 py-2 rounded-xl text-xs shadow flex items-center gap-1.5 active:scale-95"><i class="fa-solid fa-bolt"></i> Recargar Billetera BEP-20</button>
+        <p class="text-xs text-zinc-300 max-w-xs mt-1">Para continuar viendo la transmisión en directo y enviar regalos, recarga diamantes por BEP-20.</p>
+        <button onclick="mostrarModalBEP20()" class="mt-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-black px-4 py-2 rounded-xl text-xs shadow flex items-center gap-1.5 active:scale-95"><i class="fa-solid fa-bolt"></i> Recargar Diamantes</button>
       </div>
     </div>
 
-    <!-- PANEL DERECHO: CHAT + REGALOS (TIERNOS Y KIT SEXUAL) -->
+    <!-- PANEL DERECHO: CHAT + BOTÓN REGALOS -->
     <div class="w-full md:w-80 h-64 md:h-full bg-[#10121d] border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col justify-between">
       <div class="p-2 border-b border-zinc-800 flex justify-between items-center text-xs font-bold text-zinc-300">
-        <span><i class="fa-solid fa-comments text-pink-500 mr-1"></i> Chat VIP</span>
-        <button onclick="mostrarModalBEP20()" class="text-[9px] text-amber-400 font-mono flex items-center gap-1 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/30">🪙 <span id="chat-tokens-val">0</span> +</button>
+        <span><i class="fa-solid fa-comments text-pink-500 mr-1"></i> Chat en Vivo</span>
+        <button onclick="mostrarModalBEP20()" class="text-[10px] text-sky-300 font-mono flex items-center gap-1 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/30">💎 <span id="chat-tokens-val">0</span> +</button>
       </div>
       <div id="stream-chat-messages" class="flex-1 p-2 overflow-y-auto space-y-1.5 text-xs"></div>
 
-      <!-- MENU DE REGALOS -->
-      <div class="p-1.5 bg-zinc-950 border-t border-zinc-800">
-        <div class="flex gap-1 mb-1">
-          <button type="button" onclick="tabRegalos('tiernos')" id="tab-reg-tiernos" class="flex-1 py-0.5 rounded text-[9px] font-bold bg-pink-900/60 text-pink-200">🎁 Regalos Tiernos</button>
-          <button type="button" onclick="tabRegalos('sexual')" id="tab-reg-sexual" class="flex-1 py-0.5 rounded text-[9px] font-bold bg-zinc-800 text-zinc-400">🔥 Kit Sexual VIP</button>
-        </div>
-        <div id="grid-regalos-tiernos" class="grid grid-cols-2 gap-1 text-[10px] font-bold">
-          <button onclick="enviarRegaloEspecial('flores_amarillas',3,'🌻 Flores Amarillas')" class="py-1 bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 text-amber-300 rounded flex items-center justify-between px-1.5"><span>🌻 Flores Amarillas</span><span class="text-zinc-400 font-mono">$3</span></button>
-          <button onclick="enviarRegaloEspecial('tulipanes',3,'🌷 Tulipanes')" class="py-1 bg-zinc-900 hover:bg-zinc-800 border border-rose-500/30 text-rose-300 rounded flex items-center justify-between px-1.5"><span>🌷 Tulipanes</span><span class="text-zinc-400 font-mono">$3</span></button>
-          <button onclick="enviarRegaloEspecial('stitch',5,'💙 Stitch')" class="py-1 bg-zinc-900 hover:bg-zinc-800 border border-sky-500/30 text-sky-300 rounded flex items-center justify-between px-1.5"><span>💙 Stitch</span><span class="text-zinc-400 font-mono">$5</span></button>
-          <button onclick="enviarRegaloEspecial('hello_kitty',7,'🎀 Hello Kitty')" class="py-1 bg-zinc-900 hover:bg-zinc-800 border border-pink-500/30 text-pink-300 rounded flex items-center justify-between px-1.5"><span>🎀 Hello Kitty</span><span class="text-zinc-400 font-mono">$7</span></button>
-        </div>
-        <div id="grid-regalos-sexual" class="hidden grid grid-cols-2 gap-1 text-[10px] font-bold">
-          <button onclick="enviarRegaloEspecial('mascara',10,'🎭 Máscara')" class="py-1 bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-purple-200 rounded flex items-center justify-between px-1.5"><span>🎭 Máscara</span><span class="text-purple-300 font-mono">$10</span></button>
-          <button onclick="enviarRegaloEspecial('latigo',10,'🖤 Látigo')" class="py-1 bg-zinc-950 hover:bg-zinc-900 border border-red-500/50 text-red-300 rounded flex items-center justify-between px-1.5"><span>🖤 Látigo</span><span class="text-red-400 font-mono">$10</span></button>
-          <button onclick="enviarRegaloEspecial('babydoll',15,'👗 Baby Doll')" class="py-1 bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 rounded flex items-center justify-between px-1.5"><span>👗 Baby Doll</span><span class="text-rose-300 font-mono">$15</span></button>
-          <button onclick="enviarRegaloEspecial('vibrador',20,'⚡ Vibrador VIP')" class="py-1 bg-gradient-to-r from-pink-600 to-rose-600 text-white rounded flex items-center justify-between px-1.5 shadow"><span>⚡ Vibrador</span><span class="text-amber-300 font-mono font-black">$20</span></button>
-        </div>
+      <!-- ACCESOS RÁPIDOS DE REGALO -->
+      <div class="px-2 py-1.5 bg-zinc-950 border-t border-zinc-800 flex items-center gap-1.5 overflow-x-auto text-[10px] font-bold">
+        <button onclick="enviarRegaloRapido('beso_afortunado', 15, '💋 Beso Afortunado')" class="bg-zinc-900 hover:bg-zinc-800 border border-pink-500/30 text-pink-200 px-2 py-1 rounded-lg shrink-0">💋 💎15</button>
+        <button onclick="enviarRegaloRapido('lucky_cat', 25, '🐱 Lucky Cat')" class="bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 text-amber-200 px-2 py-1 rounded-lg shrink-0">🐱 💎25</button>
+        <button onclick="enviarRegaloRapido('rosa_eterna', 50, '🌹 Rosa Eterna')" class="bg-zinc-900 hover:bg-zinc-800 border border-rose-500/30 text-rose-200 px-2 py-1 rounded-lg shrink-0">🌹 💎50</button>
+        <button onclick="abrirDrawerRegalos()" class="ml-auto bg-amber-500 text-zinc-950 font-black px-2.5 py-1 rounded-lg shrink-0 flex items-center gap-1"><i class="fa-solid fa-gift"></i> Más</button>
       </div>
 
       <form onsubmit="enviarMensajeChat(event)" class="p-2 bg-[#0a0c14] border-t border-zinc-800 flex gap-1.5">
-        <input type="text" id="stream-chat-input" placeholder="Escribe a la modelo..." class="inpt">
-        <button type="submit" class="bg-pink-600 text-white w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs"><i class="fa-solid fa-paper-plane"></i></button>
+        <input type="text" id="stream-chat-input" placeholder="Escribe un mensaje amable..." class="inpt">
+        <button type="button" onclick="abrirDrawerRegalos()" class="bg-amber-500/20 border border-amber-400/50 text-amber-300 w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs" title="Enviar regalo"><i class="fa-solid fa-gift"></i></button>
+        <button type="submit" class="bg-pink-600 text-white w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs"><i class="fa-solid fa-paper-plane"></i></button>
       </form>
     </div>
   </div>
 </div>
 
-<!-- MODAL BILLETERA BEP-20 -->
+<!-- MODAL RECARGA DE DIAMANTES BEP-20 (CUADRÍCULA 3x2 + VIP PLUS) -->
 <div id="modal-bep20" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-3">
-  <div class="bg-[#121422] border border-amber-500/50 rounded-2xl max-w-sm w-full p-4 shadow-2xl relative text-center">
-    <button onclick="cerrarModalBEP20()" class="absolute top-3 right-3 text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-    <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center text-lg mb-2 border border-amber-500/40"><i class="fa-brands fa-bitcoin"></i></div>
-    <h3 class="text-sm font-black text-amber-300">Recargar Saldo & Tiempo VIP</h3>
-    <p class="text-[11px] text-zinc-300 mt-0.5">Red: <span class="text-amber-400 font-bold">Binance Smart Chain (BEP-20)</span></p>
-    <p class="text-[10px] text-zinc-400">Acepta USDT, BNB y BUSD para ver transmisiones sin límite y enviar regalos íntimos.</p>
-    <div class="mt-3 bg-zinc-950 p-2.5 rounded-xl border border-zinc-800 text-left space-y-2">
-      <div class="text-[9px] text-zinc-400 flex justify-between"><span>Dirección BEP-20 (BSC):</span><span class="text-emerald-400 font-bold">Oficial Activa</span></div>
-      <div class="font-mono text-[11px] text-amber-300 break-all select-all bg-black/80 p-2 rounded-lg border border-amber-500/40 font-bold">0x29f0f1edd5258ee3b7553bff665df4d1dd811af0</div>
-      <button onclick="copiarBilleteraBEP20()" class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black py-2 rounded-xl text-xs shadow flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-regular fa-copy"></i> Copiar Dirección BEP-20</button>
+  <div class="bg-[#121422] border border-sky-500/40 rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl relative">
+    <div class="bg-gradient-to-br from-sky-600/30 via-indigo-900/60 to-[#121422] p-4 border-b border-zinc-800 relative">
+      <button onclick="cerrarModalBEP20()" class="absolute top-3 right-3 text-zinc-300 hover:text-white w-7 h-7 rounded-full bg-black/30 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <div class="text-xs text-sky-200 font-bold">Saldo disponible</div>
+      <div class="text-2xl font-black text-white flex items-center gap-1.5 mt-0.5 tabular-nums">
+        <span>💎</span><span id="bep20-balance-val">0</span>
+      </div>
+      <div class="text-[10px] text-zinc-300 mt-1">Red oficial: <span class="text-amber-300 font-bold">Binance Smart Chain (BEP-20 · USDT/BNB)</span></div>
     </div>
-    <div class="mt-2.5 text-left">
-      <label class="block text-[10px] text-zinc-300 mb-0.5">Hash / TxID de tu transferencia (opcional)</label>
-      <input type="text" id="bep20-txid" placeholder="0x... (comprobante BSC)" class="inpt">
+
+    <div class="p-4 space-y-3">
+      <div class="bg-zinc-950 p-2.5 rounded-xl border border-zinc-800 space-y-1.5">
+        <div class="text-[10px] text-zinc-400 flex justify-between"><span>Dirección BEP-20 (BSC):</span><span class="text-emerald-400 font-bold">Oficial Activa</span></div>
+        <div class="font-mono text-[10px] text-amber-300 break-all select-all bg-black/80 p-2 rounded-lg border border-amber-500/40 font-bold">0x29f0f1edd5258ee3b7553bff665df4d1dd811af0</div>
+        <button onclick="copiarBilleteraBEP20()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold py-1.5 rounded-lg text-[11px] flex items-center justify-center gap-1.5"><i class="fa-regular fa-copy"></i> Copiar Dirección BEP-20</button>
+      </div>
+
+      <div>
+        <label class="block text-[10px] text-zinc-400 mb-1">Comprobante / TxID de transferencia (opcional)</label>
+        <input type="text" id="bep20-txid" placeholder="0x... (hash de tu envío)" class="inpt">
+      </div>
+
+      <!-- CUADRÍCULA 3x2 PAQUETES DE DIAMANTES -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <button onclick="recargarPaqueteBEP20(1, 4000)" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-sky-400 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-1.5 active:scale-95 transition">
+          <div class="text-lg">💎</div>
+          <div class="text-xs font-black text-white tabular-nums">4,000</div>
+          <div class="w-full bg-zinc-800 text-sky-300 text-[10px] font-bold py-1 rounded-lg">USD 1.00</div>
+        </button>
+        <button onclick="recargarPaqueteBEP20(3, 13200)" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-sky-400 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-1.5 active:scale-95 transition">
+          <div class="text-lg">💎💎</div>
+          <div>
+            <div class="text-xs font-black text-white tabular-nums">13,200</div>
+            <div class="text-[9px] text-zinc-400 line-through">12,000</div>
+          </div>
+          <div class="w-full bg-zinc-800 text-sky-300 text-[10px] font-bold py-1 rounded-lg">USD 3.00</div>
+        </button>
+        <button onclick="recargarPaqueteBEP20(10, 48000)" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-sky-400 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-1.5 active:scale-95 transition">
+          <div class="text-lg">💎✨</div>
+          <div>
+            <div class="text-xs font-black text-white tabular-nums">48,000</div>
+            <div class="text-[9px] text-zinc-400 line-through">40,000</div>
+          </div>
+          <div class="w-full bg-zinc-800 text-sky-300 text-[10px] font-bold py-1 rounded-lg">USD 10.00</div>
+        </button>
+        <button onclick="recargarPaqueteBEP20(30, 150000)" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-sky-400 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-1.5 active:scale-95 transition">
+          <div class="text-lg">💠</div>
+          <div>
+            <div class="text-xs font-black text-white tabular-nums">150,000</div>
+            <div class="text-[9px] text-zinc-400 line-through">120,000</div>
+          </div>
+          <div class="w-full bg-zinc-800 text-sky-300 text-[10px] font-bold py-1 rounded-lg">USD 30.00</div>
+        </button>
+        <button onclick="recargarPaqueteBEP20(100, 520000)" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-sky-400 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-1.5 active:scale-95 transition">
+          <div class="text-lg">👑💎</div>
+          <div>
+            <div class="text-xs font-black text-white tabular-nums">520,000</div>
+            <div class="text-[9px] text-zinc-400 line-through">400,000</div>
+          </div>
+          <div class="w-full bg-zinc-800 text-sky-300 text-[10px] font-bold py-1 rounded-lg">USD 100.00</div>
+        </button>
+        <button onclick="abrirModalVIPPlus()" class="bg-gradient-to-b from-amber-500/20 to-amber-900/20 hover:from-amber-500/30 border border-amber-400/70 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-1.5 active:scale-95 transition">
+          <div class="text-[9px] font-black text-amber-300">👑 VIP Plus</div>
+          <div>
+            <div class="text-xs font-black text-white tabular-nums">57,000</div>
+            <div class="text-[9px] text-amber-200/80">+ Álbum VIP</div>
+          </div>
+          <div class="w-full bg-amber-400 text-zinc-950 text-[10px] font-black py-1 rounded-lg">USD 10.00</div>
+        </button>
+      </div>
+      <p class="text-[10px] text-zinc-400 text-center">Al elegir un paquete se envía tu solicitud BEP-20 para acreditación verificada.</p>
     </div>
-    <div class="mt-2.5 grid grid-cols-3 gap-1.5 text-[10px] font-bold">
-      <button onclick="recargarPaqueteBEP20(5, 50)" class="bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 p-2 rounded-xl text-amber-300"><div>🪙 50</div><div class="text-[9px] text-zinc-400">$5 USDT</div></button>
-      <button onclick="recargarPaqueteBEP20(10, 120)" class="bg-zinc-900 hover:bg-zinc-800 border border-pink-500/40 p-2 rounded-xl text-pink-300"><div>🪙 120</div><div class="text-[9px] text-zinc-400">$10 USDT</div></button>
-      <button onclick="recargarPaqueteBEP20(20, 300)" class="bg-gradient-to-br from-amber-500/20 to-pink-500/20 border border-amber-400 p-2 rounded-xl text-white"><div>👑 300</div><div class="text-[9px] text-amber-300">$20 VIP</div></button>
+  </div>
+</div>
+
+<!-- MODAL VIP PLUS (MEMBRESÍA + ÁLBUMES PRIVADOS) -->
+<div id="modal-vip-plus" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-amber-400/60 rounded-3xl max-w-sm w-full p-5 shadow-2xl relative space-y-4">
+    <button onclick="cerrarModalVIPPlus()" class="absolute top-3 right-3 text-zinc-400 hover:text-white w-7 h-7 rounded-full bg-zinc-900 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    <div class="text-center">
+      <div class="inline-flex items-center gap-1.5 text-lg font-black text-amber-300"><span>👑</span><span>VIP Plus</span></div>
+      <p class="text-[11px] text-zinc-300 mt-1">Membresía mensual con bono de diamantes y acceso a álbumes.</p>
     </div>
-    <p class="text-[9px] text-zinc-400 mt-2">Al seleccionar un paquete envías tu solicitud para acreditación verificada.</p>
+
+    <div class="bg-gradient-to-br from-amber-500/15 via-zinc-900 to-zinc-900 border border-amber-400/40 rounded-2xl p-3.5 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-white">
+        <span>1. 57,000 💎</span>
+        <span class="text-[10px] text-amber-300">48,000 + 30 días × 300 💎</span>
+      </div>
+      <div class="flex items-center justify-between text-xs font-bold text-white">
+        <span>2. Desbloquear álbumes privados</span>
+        <span class="text-[10px] text-emerald-400">Incluido</span>
+      </div>
+      <div class="pt-2 border-t border-zinc-800 flex items-center justify-center gap-3">
+        <div class="w-14 h-16 rounded-xl bg-zinc-800 border border-zinc-700 flex flex-col items-center justify-center text-zinc-400 text-xs">
+          <i class="fa-solid fa-lock"></i>
+          <span class="text-[8px] mt-1">Bloqueado</span>
+        </div>
+        <i class="fa-solid fa-arrow-right text-amber-400 text-xs"></i>
+        <div class="w-14 h-16 rounded-xl bg-gradient-to-tr from-pink-500/30 to-amber-400/30 border border-amber-400 flex flex-col items-center justify-center text-amber-200 text-xs">
+          <i class="fa-solid fa-lock-open"></i>
+          <span class="text-[8px] mt-1 font-bold">Acceso VIP</span>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="solicitarVIPPlus()" class="w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-zinc-950 font-black py-3 rounded-2xl text-xs shadow-lg active:scale-95 transition">
+      USD 10.00 / mes · Solicitar por BEP-20
+    </button>
+    <button onclick="cerrarModalVIPPlus()" class="w-full text-[11px] text-zinc-400 hover:text-white">Volver a recargas</button>
   </div>
 </div>
 
@@ -640,9 +753,76 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
         <button onclick="detenerCamaraWeb()" class="bg-zinc-900/90 text-red-400 border border-red-500/50 px-3 py-1.5 rounded-xl text-xs font-bold"><i class="fa-solid fa-stop mr-1"></i> Finalizar En Vivo</button>
       </div>
     </div>
-    <div class="w-full md:w-72 h-52 md:h-full bg-[#10121d] border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col justify-between">
-      <div class="p-2 border-b border-zinc-800 flex justify-between text-xs font-bold text-zinc-300"><span><i class="fa-solid fa-heart text-pink-500 mr-1"></i> Propinas de tu Sala</span><span class="text-[9px] text-amber-400 font-mono">Billetera Activa</span></div>
-      <div id="studio-tips-list" class="flex-1 p-2 overflow-y-auto space-y-1.5 text-xs"><div class="text-center text-zinc-500 text-[11px] py-4">Tus propinas recibidas aparecerán aquí en vivo.</div></div>
+    <div class="w-full md:w-80 h-72 md:h-full bg-[#10121d] border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col overflow-hidden">
+      <div class="p-2 border-b border-zinc-800 flex items-center gap-1 text-[11px] font-bold">
+        <button type="button" onclick="cambiarTabStudio('sala')" id="studio-tab-sala" class="flex-1 py-1.5 rounded-lg bg-pink-600 text-white">🔴 Mi Sala</button>
+        <button type="button" onclick="cambiarTabStudio('videos')" id="studio-tab-videos" class="flex-1 py-1.5 rounded-lg bg-zinc-900 text-zinc-300">🎬 Videos</button>
+        <button type="button" onclick="cambiarTabStudio('propinas')" id="studio-tab-propinas" class="flex-1 py-1.5 rounded-lg bg-zinc-900 text-zinc-300">🪙 Propinas</button>
+      </div>
+
+      <!-- TAB 1: CONFIGURACIÓN DE SALA NORMAL / +18 VIP -->
+      <div id="studio-pane-sala" class="flex-1 p-3 overflow-y-auto space-y-2.5 text-xs">
+        <div>
+          <label class="block text-[10px] text-zinc-400 mb-1">Tipo de Sala en Vivo</label>
+          <input type="hidden" id="studio-cat" value="normal">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="seleccionarCatStudio('normal')" id="studio-cat-normal" class="p-2 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-left">
+              <div class="text-xs font-black text-white">🌟 Normal</div>
+              <div class="text-[9px] text-zinc-300">Entrada gratuita</div>
+            </button>
+            <button type="button" onclick="seleccionarCatStudio('18+')" id="studio-cat-18+" class="p-2 rounded-xl border border-zinc-700 bg-zinc-900 text-left">
+              <div class="text-xs font-black text-rose-300">🔞 +18 VIP</div>
+              <div class="text-[9px] text-zinc-400">Cobra entrada 💎</div>
+            </button>
+          </div>
+        </div>
+        <div id="studio-vip-precio-wrap" class="hidden">
+          <label class="block text-[10px] text-rose-300 mb-0.5">Precio de Entrada Sala +18 VIP (💎)</label>
+          <input type="number" id="studio-vip-precio" min="50" step="50" value="500" class="inpt">
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-400 mb-0.5">Tarifa Show Privado (💎 / min)</label>
+          <input type="number" id="studio-costo-min" min="10" step="10" value="60" class="inpt">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-0.5">Objetivo en Sala</label>
+            <input type="text" id="studio-goal-title" placeholder="Ej. Show especial" class="inpt">
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-0.5">Meta (💎)</label>
+            <input type="number" id="studio-goal-target" min="100" step="100" value="5000" class="inpt">
+          </div>
+        </div>
+        <button type="button" onclick="guardarConfigSalaModelo()" class="w-full btn-p py-2 text-xs shadow">Guardar Configuración de Sala</button>
+      </div>
+
+      <!-- TAB 2: SUBIR VIDEOS VIP DE PAGO -->
+      <div id="studio-pane-videos" class="hidden flex-1 p-3 overflow-y-auto space-y-2.5 text-xs">
+        <form onsubmit="publicarVideoVIPModelo(event)" class="space-y-2 bg-zinc-950/70 p-2.5 rounded-xl border border-zinc-800">
+          <div class="font-bold text-pink-300 text-[11px]">🎬 Publicar Video de Pago</div>
+          <input type="text" id="vid-title" required maxlength="60" placeholder="Título del video exclusivo" class="inpt">
+          <input type="url" id="vid-url" placeholder="Enlace directo MP4 / WebM (opcional)" class="inpt">
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="vid-cat" class="inpt">
+              <option value="18+">🔞 +18 VIP</option>
+              <option value="normal">🌟 Normal</option>
+            </select>
+            <input type="number" id="vid-price" required min="50" step="50" value="5000" placeholder="Precio 💎" class="inpt">
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input type="text" id="vid-dur" value="00:30" placeholder="Duración (00:30)" class="inpt">
+            <button type="submit" class="btn-p py-1.5 text-[11px] shadow">Publicar Video</button>
+          </div>
+        </form>
+        <div id="studio-my-videos-list" class="space-y-1.5 text-[11px]"></div>
+      </div>
+
+      <!-- TAB 3: PROPINAS -->
+      <div id="studio-pane-propinas" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="p-2 border-b border-zinc-800 flex justify-between text-[11px] font-bold text-zinc-300"><span>Propinas & Ventas</span><span class="text-[9px] text-amber-400 font-mono">Billetera Activa</span></div>
+        <div id="studio-tips-list" class="flex-1 p-2 overflow-y-auto space-y-1.5 text-xs"><div class="text-center text-zinc-500 text-[11px] py-4">Tus propinas y desbloqueos aparecerán aquí en vivo.</div></div>
+      </div>
     </div>
   </div>
 </div>
@@ -706,101 +886,141 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   </div>
 </div>
 
-<!-- MODAL PERFIL DETALLADO DE CREADORA (ÁLBUM + MENSAJE + VIDEOLLAMADA) -->
-<div id="modal-perfil-creadora" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-2">
-  <div class="bg-[#0e101a] border border-pink-500/40 rounded-3xl max-w-md w-full max-h-[92vh] flex flex-col overflow-hidden relative shadow-2xl">
-    <div class="relative h-64 bg-black shrink-0 overflow-hidden">
-      <img id="cp-cover" src="" class="w-full h-full object-cover">
-      <div class="absolute inset-0 bg-gradient-to-t from-[#0e101a] via-transparent to-black/40"></div>
-      <button onclick="cerrarPerfilCreadora()" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center border border-white/20"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-      <div class="absolute top-3 right-3 flex gap-2">
-        <button onclick="alertar('⚠️ Reporte enviado para revisión.')" class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center text-xs"><i class="fa-solid fa-triangle-exclamation"></i></button>
-        <button onclick="abrirShowDesdePerfil()" class="w-8 h-8 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 flex items-center justify-center text-xs"><i class="fa-solid fa-gem"></i></button>
+<!-- MODAL PERFIL DETALLADO DE CREADORA (ESTILO BOTTOM SHEET / CARD) -->
+<div id="modal-perfil-creadora" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-3">
+  <div class="bg-[#111320] border border-pink-500/40 rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-visible relative shadow-2xl mt-12 sm:mt-0">
+    <!-- AVATAR CIRCULAR SOBRESALIENTE -->
+    <div class="flex justify-center -mt-10 relative z-20">
+      <div class="w-20 h-20 rounded-full p-[3px] bg-gradient-to-tr from-amber-400 via-pink-500 to-rose-500 shadow-xl relative">
+        <img id="cp-avatar" src="" referrerpolicy="no-referrer" class="w-full h-full rounded-full object-cover border-2 border-[#111320]">
+        <span id="cp-live-dot" class="hidden absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-[#111320]"></span>
       </div>
-      <!-- MINI PREVIEW PIP -->
-      <div class="absolute right-3 top-14 w-20 h-28 rounded-xl overflow-hidden border-2 border-pink-500/70 shadow-xl bg-black">
-        <img id="cp-pip" src="" class="w-full h-full object-cover live-motion">
-        <span class="absolute top-1 left-1 bg-red-600 text-[7px] font-black text-white px-1 rounded">LIVE</span>
-      </div>
-      <div id="cp-album-counter" class="absolute bottom-3 right-3 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">1/4</div>
     </div>
 
-    <div class="p-4 overflow-y-auto space-y-3 flex-1 -mt-8 relative z-10">
-      <div class="flex items-end justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr from-amber-400 via-pink-500 to-rose-500 shadow-lg shrink-0">
-            <img id="cp-avatar" src="" class="w-full h-full rounded-full object-cover border-2 border-[#0e101a]">
-          </div>
-          <div>
-            <h3 id="cp-name" class="text-base font-black text-white flex items-center gap-1.5"></h3>
-            <div class="flex flex-wrap items-center gap-1 mt-1">
-              <span id="cp-lv" class="bg-purple-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">Lv6</span>
-              <span id="cp-age" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-bold px-1.5 py-0.5 rounded-full">♀ 24</span>
-              <span class="bg-sky-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">📺 Live</span>
-            </div>
-          </div>
-        </div>
-        <button id="cp-follow-btn" onclick="toggleSeguirCreadora()" class="bg-pink-600 hover:bg-pink-500 text-white text-xs font-black px-3 py-1.5 rounded-full shadow shrink-0 active:scale-95">+ Seguir</button>
+    <div class="px-4 pt-2 pb-1 flex items-center justify-between">
+      <button onclick="alertar('⚠️ Reporte enviado para revisión.')" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400 hover:text-amber-300 flex items-center justify-center text-xs" title="Reportar"><i class="fa-solid fa-triangle-exclamation"></i></button>
+      <div class="flex items-center gap-1.5">
+        <button id="cp-follow-btn" onclick="toggleSeguirCreadora()" class="bg-sky-500 hover:bg-sky-400 text-white text-xs font-black px-3 py-1 rounded-full shadow active:scale-95">+ Seguir</button>
+        <button onclick="cerrarPerfilCreadora()" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
       </div>
+    </div>
 
-      <p id="cp-bio" class="text-xs text-zinc-300 leading-relaxed"></p>
-
-      <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
-        <span id="cp-country" class="bg-zinc-900 border border-zinc-700 text-zinc-200 px-2.5 py-1 rounded-full"></span>
-        <span id="cp-city" class="bg-zinc-900 border border-zinc-700 text-rose-300 px-2.5 py-1 rounded-full"></span>
-        <span id="cp-lang" class="bg-zinc-900 border border-zinc-700 text-sky-300 px-2.5 py-1 rounded-full"></span>
-      </div>
-
+    <div class="px-4 pb-3 overflow-y-auto space-y-3 flex-1 text-center">
       <div>
-        <div class="text-xs font-black text-white mb-1.5">Álbum</div>
-        <div id="cp-album-grid" class="grid grid-cols-4 gap-1.5"></div>
+        <div class="flex items-center justify-center gap-1.5">
+          <h3 id="cp-name" class="text-base font-black text-white"></h3>
+          <span id="cp-lv" class="text-[11px] font-black text-purple-300">Lv1</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] text-zinc-400 mt-1">
+          <span id="cp-country"></span>
+          <span>·</span>
+          <span id="cp-city"></span>
+          <span>·</span>
+          <span id="cp-lang"></span>
+          <span>·</span>
+          <span id="cp-cat-label" class="font-bold text-emerald-300">🌟 Normal</span>
+        </div>
+      </div>
+
+      <p id="cp-bio" class="text-xs text-zinc-300 leading-relaxed bg-zinc-900/70 border border-zinc-800 rounded-2xl p-3 text-left"></p>
+
+      <!-- VIDEOS VIP DE PAGO & ÁLBUM PRIVADO -->
+      <div class="text-left space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-white">🎬 Club de Fans · Videos VIP</span>
+          <span id="cp-album-counter" class="text-[10px] text-zinc-400">VIP Plus</span>
+        </div>
+        <div id="cp-album-grid" class="grid grid-cols-2 gap-2"></div>
       </div>
     </div>
 
-    <div class="p-3 bg-[#0a0c14] border-t border-zinc-800 grid grid-cols-2 gap-2 shrink-0">
-      <button onclick="abrirChatDesdePerfil()" class="bg-gradient-to-r from-sky-500 to-cyan-500 text-white font-black py-2.5 rounded-2xl text-xs shadow flex items-center justify-center gap-1.5 active:scale-95">
-        <i class="fa-regular fa-comment-dots"></i> Enviar mensaje
+    <div class="p-3 bg-[#0a0c14] border-t border-zinc-800 grid grid-cols-2 gap-2.5 shrink-0">
+      <button onclick="abrirRegaloDesdePerfil()" class="bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 font-black py-2.5 rounded-full text-xs shadow flex items-center justify-center gap-1.5 active:scale-95">
+        <i class="fa-solid fa-gift"></i> Enviar regalo
       </button>
-      <button onclick="abrirShowDesdePerfil()" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black py-2 rounded-2xl text-xs shadow flex flex-col items-center justify-center leading-tight active:scale-95">
-        <span class="flex items-center gap-1"><i class="fa-solid fa-video"></i> Videollamada</span>
+      <button onclick="abrirShowDesdePerfil()" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black py-2 rounded-full text-xs shadow flex flex-col items-center justify-center leading-tight active:scale-95">
+        <span class="flex items-center gap-1"><i class="fa-solid fa-video"></i> <span id="cp-enter-label">Entrar a Sala</span></span>
         <span id="cp-rate" class="text-[9px] text-pink-100 font-mono">💎 60/min</span>
       </button>
     </div>
+    <img id="cp-cover" src="" class="hidden">
+    <img id="cp-pip" src="" class="hidden">
   </div>
 </div>
 
-<!-- MODAL SALA DE FIESTA MULTIUSUARIO -->
-<div id="modal-party-room" class="fixed inset-0 z-50 bg-black/95 backdrop-blur hidden items-center justify-center p-2">
-  <div class="bg-[#0e101a] border border-purple-500/50 rounded-3xl max-w-2xl w-full h-[88vh] flex flex-col overflow-hidden relative shadow-2xl">
-    <div class="p-3 border-b border-zinc-800 flex items-center justify-between bg-[#121422]">
-      <div>
-        <div class="flex items-center gap-1.5">
-          <span class="bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">EN VIVO</span>
-          <h3 id="party-room-title" class="text-sm font-black text-white">Sala de Fiesta</h3>
+<!-- MODAL SALA DE FIESTA MULTIUSUARIO (12 ASIENTOS EN VIVO + REGALOS COMBO) -->
+<div id="modal-party-room" class="fixed inset-0 z-50 bg-black/95 backdrop-blur hidden items-center justify-center p-0 sm:p-3">
+  <div class="bg-[#0b0d17] border-0 sm:border sm:border-amber-500/35 sm:rounded-3xl max-w-md w-full h-full sm:h-[90vh] flex flex-col overflow-hidden relative shadow-2xl">
+    <!-- FONDO ATMOSFÉRICO SALA -->
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(180,83,9,0.28),_rgba(17,19,32,0.92)_55%,_rgba(8,9,15,0.98))] pointer-events-none"></div>
+
+    <!-- CABECERA SUPERIOR DE LA SALA -->
+    <div class="relative z-20 px-3 pt-3 pb-2 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 to-transparent shrink-0">
+      <div class="flex items-center gap-2 bg-black/45 border border-white/10 rounded-full pl-1 pr-2 py-1 min-w-0">
+        <img id="party-host-avatar" src="" referrerpolicy="no-referrer" alt="Anfitrión" class="w-9 h-9 rounded-full object-cover border border-amber-400/70 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h3 id="party-room-title" class="text-xs font-black text-white truncate">Sala de fiesta</h3>
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] text-amber-300 font-bold tabular-nums">
+            <span>💎 <span id="party-total-gems">0</span></span>
+            <span class="text-zinc-500">·</span>
+            <span id="party-room-meta" class="text-zinc-300 truncate">🌎 En vivo</span>
+          </div>
         </div>
-        <div id="party-room-meta" class="text-[10px] text-zinc-400">🇻🇪 Venezuela • 👥 12 en sala</div>
+        <button id="party-follow-btn" onclick="toggleSeguirHostParty()" class="w-7 h-7 rounded-full bg-sky-500 hover:bg-sky-400 text-white flex items-center justify-center text-xs font-black shrink-0 active:scale-95" title="Seguir anfitrión">
+          <i class="fa-solid fa-plus"></i>
+        </button>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="abrirModalInvitaciones()" class="bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full">Invitar</button>
-        <button onclick="cerrarPartyRoom()" class="w-7 h-7 rounded-full bg-zinc-800 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="abrirModalInvitaciones()" class="h-9 px-2.5 rounded-full bg-black/45 border border-white/10 text-white text-[11px] font-bold flex items-center gap-1.5 tabular-nums active:scale-95" title="Participantes">
+          <i class="fa-solid fa-users text-sky-400 text-[10px]"></i>
+          <span id="party-viewers-count">1</span>
+        </button>
+        <button onclick="cerrarPartyRoom()" class="w-10 h-10 rounded-full bg-black/45 border border-white/10 text-zinc-200 hover:text-white flex items-center justify-center text-sm active:scale-95" title="Salir de la sala">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
     </div>
 
-    <!-- 8 ASIENTOS DE VOZ/VIDEO EN FIESTA -->
-    <div id="party-seats-grid" class="p-3 grid grid-cols-4 gap-2 bg-gradient-to-b from-purple-950/30 to-[#0e101a] border-b border-zinc-800"></div>
-
-    <!-- CHAT EN VIVO DE LA SALA DE FIESTA -->
-    <div id="party-chat-messages" class="flex-1 p-3 overflow-y-auto space-y-1.5 text-xs"></div>
-
-    <div class="p-2 bg-zinc-950 border-t border-zinc-800 flex gap-1.5 overflow-x-auto text-[10px] font-bold">
-      <button onclick="enviarRegaloParty(20,'🌹 Rosa Party')" class="bg-pink-950/70 border border-pink-500/40 text-pink-200 px-2.5 py-1 rounded-full shrink-0">🌹 Rosa 💎20</button>
-      <button onclick="enviarRegaloParty(50,'🍾 Champagne')" class="bg-amber-950/70 border border-amber-500/40 text-amber-200 px-2.5 py-1 rounded-full shrink-0">🍾 Champagne 💎50</button>
-      <button onclick="enviarRegaloParty(100,'👑 Corona Fiesta')" class="bg-purple-950/70 border border-purple-500/40 text-purple-200 px-2.5 py-1 rounded-full shrink-0">👑 Corona 💎100</button>
-      <button onclick="tomarAsientoParty()" class="bg-emerald-600 text-white px-2.5 py-1 rounded-full shrink-0 ml-auto">🎙️ Subir al Mic</button>
+    <!-- ESCENARIO 12 ASIENTOS DE VOZ / CÁMARA (4x3) + OVERLAY DE REGALO -->
+    <div class="relative z-10 px-2.5 pt-1 pb-2 shrink-0">
+      <div id="party-seats-grid" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
+      <div id="party-gift-fx-layer" class="absolute inset-0 pointer-events-none flex items-center justify-center z-30"></div>
     </div>
-    <form onsubmit="enviarMensajeParty(event)" class="p-2.5 bg-[#0a0c14] border-t border-zinc-800 flex gap-2">
-      <input type="text" id="party-chat-input" placeholder="Di algo en la sala de fiesta..." class="inpt">
-      <button type="submit" class="bg-purple-600 text-white px-3 rounded-xl text-xs font-bold"><i class="fa-solid fa-paper-plane"></i></button>
+
+    <!-- CHAT EN VIVO SUPERPUESTO + INSIGNIA RANKING -->
+    <div class="relative z-10 flex-1 min-h-0 px-3 pb-2 flex flex-col justify-end">
+      <div id="party-chat-messages" class="overflow-y-auto space-y-1.5 text-xs pr-1 max-h-full"></div>
+      <button onclick="cerrarPartyRoom();abrirModalRanking()" class="absolute bottom-3 right-3 bg-gradient-to-br from-amber-500/90 to-pink-600/90 border border-amber-300/60 text-white rounded-2xl px-2.5 py-1.5 text-[10px] font-black shadow-lg flex items-center gap-1 active:scale-95">
+        <i class="fa-solid fa-crown text-amber-200"></i> Top Sala
+      </button>
+    </div>
+
+    <!-- BARRA INFERIOR DE ACCIONES (ESTILO PARTY ROOM) -->
+    <form onsubmit="enviarMensajeParty(event)" class="relative z-20 px-2 py-2.5 bg-black/75 backdrop-blur-md border-t border-white/10 flex items-center gap-1.5 shrink-0">
+      <div class="flex-1 flex items-center bg-zinc-900/90 border border-white/10 rounded-full px-3 h-10 min-w-0">
+        <input type="text" id="party-chat-input" placeholder="Di algo..." class="w-full bg-transparent text-xs text-white placeholder-zinc-400 outline-none">
+        <button type="submit" class="text-sky-400 hover:text-sky-300 pl-2 text-sm shrink-0" title="Enviar mensaje">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </div>
+      <button type="button" onclick="enviarReaccionParty()" class="w-10 h-10 rounded-full bg-zinc-900/90 border border-white/10 text-amber-300 flex items-center justify-center text-sm shrink-0 active:scale-90" title="Enviar aplauso">
+        <i class="fa-regular fa-face-smile"></i>
+      </button>
+      <button type="button" id="party-mic-btn" onclick="alternarMiMicParty()" class="w-10 h-10 rounded-full bg-zinc-900/90 border border-white/10 text-emerald-400 flex items-center justify-center text-sm shrink-0 active:scale-90" title="Subir o silenciar micrófono">
+        <i class="fa-solid fa-microphone"></i>
+      </button>
+      <button type="button" onclick="abrirLuckyRace()" class="w-10 h-10 rounded-full bg-indigo-500/25 border border-indigo-400/60 text-indigo-200 flex items-center justify-center text-sm shrink-0 active:scale-90" title="Lucky Race · Carreras">
+        <i class="fa-solid fa-flag-checkered"></i>
+      </button>
+      <button type="button" onclick="abrirRegaloDesdeParty('Lucky')" class="w-10 h-10 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 flex items-center justify-center text-sm shrink-0 active:scale-90" title="Regalos Lucky">
+        <i class="fa-solid fa-dice"></i>
+      </button>
+      <button type="button" onclick="abrirRegaloDesdeParty('Hot')" class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-rose-500 text-white shadow-lg flex items-center justify-center text-sm shrink-0 active:scale-90" title="Enviar regalo">
+        <i class="fa-solid fa-gift"></i>
+      </button>
     </form>
   </div>
 </div>
@@ -811,7 +1031,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
     <button onclick="$('modal-crear-fiesta').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
     <h3 class="text-sm font-black text-white mb-3"><i class="fa-solid fa-house-signal text-pink-400 mr-1"></i> Crear Sala de Fiesta</h3>
     <form onsubmit="crearSalaFiestaSubmit(event)" class="space-y-2.5">
-      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Nombre de la Sala</label><input type="text" id="new-party-title" required placeholder="Ej. Fiesta VIP Nocturna 🔥" class="inpt"></div>
+      <div><label class="block text-[10px] text-zinc-300 mb-0.5">Nombre de la Sala</label><input type="text" id="new-party-title" required placeholder="Ej. Sala Musical VIP 🎵" class="inpt"></div>
       <div><label class="block text-[10px] text-zinc-300 mb-0.5">País</label>
         <select id="new-party-country" class="inpt">
           <option value="Venezuela">🇻🇪 Venezuela</option>
@@ -825,23 +1045,83 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   </div>
 </div>
 
-<!-- MODAL MENSAJES DIRECTOS (BANDEJA + CHAT 1 A 1) -->
+<!-- MODAL MENSAJES DIRECTOS (BANDEJA + CHAT 1 A 1 CON PIP EN VIVO) -->
 <div id="modal-mensajes" class="fixed inset-0 z-50 bg-black/90 backdrop-blur hidden items-center justify-center p-2">
-  <div class="bg-[#0e101a] border border-sky-500/40 rounded-3xl max-w-lg w-full h-[80vh] flex flex-col overflow-hidden relative shadow-2xl">
+  <div class="bg-[#0e101a] border border-sky-500/40 rounded-3xl max-w-lg w-full h-[85vh] flex flex-col overflow-hidden relative shadow-2xl">
     <div class="p-3 border-b border-zinc-800 flex items-center justify-between bg-[#121422]">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <button id="dm-back-btn" onclick="volverBandejaDM()" class="hidden text-zinc-300 text-xs px-2 py-1 bg-zinc-800 rounded-lg"><i class="fa-solid fa-chevron-left"></i></button>
-        <h3 id="dm-header-title" class="text-sm font-black text-white"><i class="fa-regular fa-comment-dots text-sky-400 mr-1"></i> Mensajes Directos</h3>
+        <h3 id="dm-header-title" class="text-sm font-black text-white truncate"><i class="fa-regular fa-comment-dots text-sky-400 mr-1"></i> Mensajes Directos</h3>
       </div>
-      <button onclick="$('modal-mensajes').classList.add('hidden')" class="w-7 h-7 rounded-full bg-zinc-800 text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="dm-profile-btn" onclick="abrirPerfilDesdeDM()" class="hidden text-[11px] bg-zinc-800 text-zinc-200 px-2 py-1 rounded-lg font-bold">Perfil</button>
+        <button onclick="$('modal-mensajes').classList.add('hidden')" class="w-7 h-7 rounded-full bg-zinc-800 text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
     </div>
+
     <div id="dm-inbox-list" class="flex-1 overflow-y-auto divide-y divide-zinc-800/70 p-2 space-y-1"></div>
+
     <div id="dm-thread-box" class="hidden flex-1 flex flex-col overflow-hidden">
+      <!-- TIRA SUPERIOR DEL CHAT: METADATOS + ÁLBUM + MINI VIDEO PIP -->
+      <div id="dm-stage-bar" class="bg-gradient-to-r from-purple-950/60 via-[#141627] to-pink-950/40 border-b border-zinc-800 p-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="space-y-1.5 min-w-0">
+          <div id="dm-model-meta" class="text-[11px] text-zinc-300 truncate">🇻🇪 Venezuela · 💬 Español</div>
+          <button onclick="abrirModalVIPPlus()" class="w-16 h-16 rounded-xl bg-zinc-900 border border-pink-500/40 flex flex-col items-center justify-center text-zinc-300 hover:border-amber-400 transition">
+            <i class="fa-solid fa-lock text-sm text-amber-300"></i>
+            <span class="text-[8px] mt-1 font-bold">Álbum VIP</span>
+          </button>
+        </div>
+        <button onclick="abrirVideollamadaDesdeDM()" class="relative w-20 h-24 rounded-2xl overflow-hidden border-2 border-sky-400/70 shadow-lg shrink-0 group">
+          <img id="dm-pip-img" src="" referrerpolicy="no-referrer" class="w-full h-full object-cover live-motion">
+          <div class="absolute inset-0 bg-black/30 flex items-end justify-center pb-1.5">
+            <span class="w-7 h-7 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs shadow group-hover:scale-110 transition"><i class="fa-solid fa-video"></i></span>
+          </div>
+        </button>
+      </div>
+
       <div id="dm-thread-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
-      <form onsubmit="enviarMensajeDM(event)" class="p-2.5 bg-[#0a0c14] border-t border-zinc-800 flex gap-2">
-        <input type="text" id="dm-input" placeholder="Escribe un mensaje privado..." class="inpt">
-        <button type="submit" class="bg-sky-500 text-white px-3 rounded-xl text-xs font-bold"><i class="fa-solid fa-paper-plane"></i></button>
+
+      <!-- AVISO DE SEGURIDAD -->
+      <div class="mx-3 mb-2 p-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-[10px] text-zinc-400 text-center">
+        No compartas contraseñas, códigos SMS ni datos bancarios personales con desconocidos.
+      </div>
+
+      <!-- BARRA INFERIOR ESTILO APP -->
+      <form onsubmit="enviarMensajeDM(event)" class="p-2.5 bg-[#0a0c14] border-t border-zinc-800 flex items-center gap-2">
+        <input type="text" id="dm-input" placeholder="Introduce algo..." class="inpt flex-1">
+        <button type="button" onclick="abrirRegaloDesdeDM()" class="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center shrink-0 text-sm" title="Enviar regalo"><i class="fa-solid fa-gift"></i></button>
+        <button type="button" onclick="abrirVideollamadaDesdeDM()" class="w-9 h-9 rounded-full bg-pink-500/20 border border-pink-400/50 text-pink-300 flex items-center justify-center shrink-0 text-sm" title="Videollamada"><i class="fa-solid fa-video"></i></button>
+        <button type="submit" class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center shrink-0 text-xs font-bold"><i class="fa-solid fa-paper-plane"></i></button>
       </form>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER UNIFICADO DE REGALOS (HOT / LUCKY / DIY / LUXURY / PRIVILEGE + MULTIPLICADOR) -->
+<div id="modal-regalos-drawer" class="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-3" onclick="if(event.target===this)cerrarDrawerRegalos()">
+  <div class="bg-[#121118] border-t sm:border border-amber-400/35 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
+    <div class="px-4 pt-3 pb-1.5 bg-gradient-to-r from-[#1d171c] via-[#17131a] to-[#1a1518] border-b border-white/5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-xs font-bold text-amber-200 truncate">✨ Regalos para <b id="gift-target-name" class="text-white">la modelo</b></span>
+        <span id="gift-selected-label" class="text-[10px] font-bold text-amber-300 shrink-0"></span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="text-base leading-none">🪙✨</span>
+        <button onclick="cerrarDrawerRegalos()" class="w-7 h-7 rounded-full bg-zinc-900 text-zinc-300 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="px-4 pt-2 pb-1.5 border-b border-zinc-800/80 flex items-center justify-between gap-2">
+      <div id="gift-cat-tabs" class="flex items-center gap-4 overflow-x-auto text-xs font-bold"></div>
+    </div>
+    <div id="gift-drawer-grid" class="p-3 grid grid-cols-4 gap-2 max-h-64 overflow-y-auto"></div>
+    <div class="px-3 py-2.5 bg-[#0a090f] border-t border-zinc-800 flex items-center justify-between gap-2">
+      <button onclick="cerrarDrawerRegalos();mostrarModalBEP20()" class="flex items-center gap-1 text-xs font-black text-sky-300 px-2 py-1.5 rounded-full shrink-0 tabular-nums hover:bg-sky-500/10">
+        <span>💎</span><span id="gift-balance-val">0</span><i class="fa-solid fa-chevron-right text-[9px] text-zinc-400"></i>
+      </button>
+      <div id="gift-qty-bar" class="flex items-center gap-1 text-[11px] font-bold"></div>
+      <button onclick="confirmarEnvioRegaloDrawer()" id="btn-send-gift-drawer" class="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 text-zinc-950 font-black px-3.5 py-1.5 rounded-full text-xs shadow-lg shrink-0 active:scale-95 flex items-center gap-1.5">
+        <i class="fa-solid fa-gift"></i><span>Enviar</span>
+      </button>
     </div>
   </div>
 </div>
@@ -879,6 +1159,237 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   </div>
 </div>
 
-<script src="app.js?v=6"></script>
+<!-- MODAL VERIFICACIÓN +18 Y ENTRADA DE PAGO SALA VIP -->
+<div id="modal-vip-gate" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[65] bg-black/90 backdrop-blur-sm hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-rose-500/50 rounded-3xl max-w-sm w-full p-5 shadow-2xl relative text-center space-y-3">
+    <button onclick="$('modal-vip-gate').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    <img id="vg-avatar" src="" referrerpolicy="no-referrer" class="w-20 h-20 rounded-full object-cover mx-auto border-2 border-rose-500 shadow-lg">
+    <div>
+      <span class="inline-block bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full mb-1">🔞 SALA EXCLUSIVA +18 VIP</span>
+      <h3 id="vg-name" class="text-base font-black text-white"></h3>
+      <p class="text-[11px] text-zinc-300 mt-1">Esta transmisión es solo para mayores de 18 años y requiere pase de entrada en diamantes.</p>
+    </div>
+    <div class="bg-zinc-950 border border-rose-500/30 rounded-2xl p-3 flex items-center justify-between text-xs">
+      <span class="text-zinc-300 font-bold">Pase de entrada VIP</span>
+      <span id="vg-price" class="text-amber-300 font-black font-mono text-sm">💎 500</span>
+    </div>
+    <label class="flex items-center gap-2 text-left text-[11px] text-zinc-300 bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800 cursor-pointer">
+      <input type="checkbox" id="vg-age-check" class="accent-rose-500 w-4 h-4 shrink-0">
+      <span>Confirmo que soy mayor de 18 años y acepto pagar la entrada VIP.</span>
+    </label>
+    <button onclick="confirmarEntradaVIP18()" class="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white font-black py-2.5 rounded-2xl text-xs shadow-lg active:scale-95">
+      Entrar a Sala +18 VIP
+    </button>
+  </div>
+</div>
+
+<!-- MODAL DESBLOQUEAR VIDEO VIP -->
+<div id="modal-unlock-video" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[65] bg-black/90 backdrop-blur-sm hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-amber-400/50 rounded-3xl max-w-sm w-full p-5 shadow-2xl relative text-center space-y-3">
+    <button onclick="$('modal-unlock-video').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    <div class="relative aspect-video rounded-2xl overflow-hidden bg-black border border-zinc-800">
+      <img id="uv-thumb" src="" referrerpolicy="no-referrer" class="w-full h-full object-cover blur-md brightness-50">
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-amber-300">
+        <i class="fa-solid fa-lock text-2xl mb-1"></i>
+        <span class="text-xs font-black text-white">Club VIP · Contenido Exclusivo</span>
+      </div>
+    </div>
+    <div>
+      <span id="uv-cat-badge" class="inline-block bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full mb-1">🔞 +18 VIP</span>
+      <h3 id="uv-title" class="text-sm font-black text-white"></h3>
+      <p id="uv-model" class="text-[11px] text-zinc-400 mt-0.5"></p>
+    </div>
+    <div class="bg-zinc-950 border border-amber-400/30 rounded-2xl p-3 flex items-center justify-between text-xs">
+      <span class="text-zinc-300 font-bold">Costo para desbloquear</span>
+      <span id="uv-price" class="text-amber-300 font-black font-mono text-sm">💎 5,000</span>
+    </div>
+    <button onclick="confirmarDesbloqueoVideo()" class="w-full bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 font-black py-2.5 rounded-2xl text-xs shadow-lg active:scale-95">
+      🔓 Desbloquear y Reproducir
+    </button>
+  </div>
+</div>
+
+<!-- MODAL REPRODUCTOR DE VIDEO VIP DESBLOQUEADO -->
+<div id="modal-video-player" onclick="if(event.target===this)cerrarReproductorVideo()" class="fixed inset-0 z-[70] bg-black/95 backdrop-blur hidden items-center justify-center p-3">
+  <div class="bg-[#111320] border border-pink-500/40 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl relative">
+    <button onclick="cerrarReproductorVideo()" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-black/70 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+    <div class="bg-black aspect-video flex items-center justify-center relative">
+      <video id="vp-video-el" controls playsinline class="w-full h-full object-contain hidden"></video>
+      <div id="vp-fallback" class="hidden w-full h-full flex flex-col items-center justify-center p-4 text-center relative">
+        <img id="vp-fallback-img" src="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-55">
+        <div class="relative z-10 bg-black/75 border border-pink-500/40 rounded-2xl px-4 py-3">
+          <div class="text-xs font-black text-white">🎬 Video Desbloqueado</div>
+          <p class="text-[10px] text-zinc-300 mt-1">La creadora aún no enlazó un archivo MP4 directo.</p>
+        </div>
+      </div>
+    </div>
+    <div class="p-4 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h4 id="vp-title" class="text-sm font-black text-white truncate"></h4>
+        <div id="vp-meta" class="text-[11px] text-zinc-400"></div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="darLikeVideoVIP()" class="bg-zinc-900 border border-pink-500/40 text-pink-300 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1">
+          <i class="fa-regular fa-heart"></i> <span id="vp-likes">0</span>
+        </button>
+        <button onclick="propinaDesdeReproductorVideo()" class="bg-emerald-500 text-zinc-950 font-black px-3 py-1.5 rounded-full text-xs">
+          Propina
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LUCKY RACE (APUESTAS DE CARRERAS EN SALAS · SOLO RECARGADOS) -->
+<div id="modal-lucky-race" onclick="if(event.target===this)cerrarLuckyRace()" class="fixed inset-0 z-[62] bg-black/65 backdrop-blur-[2px] hidden items-end sm:items-center justify-center p-0 sm:p-3">
+  <div class="bg-gradient-to-b from-[#2e1065] via-[#3b1578] to-[#1e1042] border-t-2 sm:border-2 border-indigo-400/50 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl relative text-white">
+    <!-- CABECERA RACING -->
+    <div class="relative px-3 pt-2.5 pb-2 bg-gradient-to-r from-sky-900/90 via-indigo-900/95 to-purple-900/90 border-b border-white/15 flex items-center justify-between">
+      <button type="button" onclick="toggleRaceSubpanel('history')" class="w-8 h-8 rounded-full bg-black/35 border border-white/15 text-amber-300 flex items-center justify-center text-xs active:scale-90" title="Historial">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+      </button>
+      <div class="text-center leading-none">
+        <div class="text-[9px] font-black tracking-widest text-sky-300 uppercase">🏁 Sala de Carreras</div>
+        <div class="text-lg font-black italic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-white to-sky-300 drop-shadow">LUCKY RACE</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="toggleRaceSubpanel('help')" class="w-8 h-8 rounded-full bg-black/35 border border-white/15 text-sky-200 flex items-center justify-center text-xs font-black active:scale-90" title="Reglas">?</button>
+        <button type="button" onclick="cerrarLuckyRace()" class="w-8 h-8 rounded-full bg-black/35 border border-white/15 text-zinc-200 flex items-center justify-center text-xs active:scale-90" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <!-- BARRA DE ESTADO, BOTE Y SALDO -->
+    <div class="px-3 py-2 bg-black/25 border-b border-white/10 flex items-center justify-between gap-2 text-[11px] font-bold tabular-nums">
+      <div class="bg-indigo-950/90 border border-indigo-400/35 rounded-full px-2.5 py-1 flex items-center gap-1.5 shrink-0">
+        <i class="fa-solid fa-stopwatch text-amber-300"></i>
+        <span id="race-timer-val">20s</span>
+      </div>
+      <div class="bg-indigo-950/90 border border-indigo-400/35 rounded-full px-2.5 py-1 flex items-center gap-1 min-w-0 truncate">
+        <span class="text-sky-300">Bote:</span>
+        <span>💎</span>
+        <span id="race-pot-val">0</span>
+      </div>
+      <button type="button" onclick="cerrarLuckyRace();mostrarModalBEP20()" class="bg-indigo-950/90 border border-amber-400/45 rounded-full px-2.5 py-1 flex items-center gap-1 shrink-0 active:scale-95">
+        <span>💎</span>
+        <span id="race-balance-val">0</span>
+        <span class="w-4 h-4 rounded-full bg-amber-400 text-zinc-950 font-black text-[10px] flex items-center justify-center">+</span>
+      </button>
+    </div>
+
+    <!-- BANNERS AUXILIARES (HISTORIAL / REGLAS / PREMIOS DE CARRERA) -->
+    <div id="race-history-panel" class="hidden px-3 py-2 bg-black/45 border-b border-white/10 text-[10px]">
+      <div class="flex items-center justify-between text-zinc-300 font-bold mb-1">
+        <span>🏆 Últimos Ganadores</span>
+        <button type="button" onclick="toggleRaceSubpanel('none')" class="text-zinc-400 hover:text-white">Cerrar</button>
+      </div>
+      <div id="race-history-list" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+    </div>
+
+    <div id="race-help-panel" class="hidden px-3 py-2.5 bg-black/55 border-b border-white/10 text-[11px] text-zinc-200 space-y-1">
+      <div class="flex items-center justify-between font-black text-amber-300">
+        <span>📖 Cómo jugar Lucky Race</span>
+        <button type="button" onclick="toggleRaceSubpanel('none')" class="text-zinc-400 hover:text-white text-xs">✕</button>
+      </div>
+      <p>1. Exclusivo para usuarios con al menos una recarga BEP-20 aprobada.</p>
+      <p>2. Elige tu monto de apuesta y selecciona un vehículo (SUV, Motocicleta o Camión monstruo).</p>
+      <p>3. ¡Cuidado con las condiciones de pista! El vehículo ganador multiplica tu apuesta al instante.</p>
+    </div>
+
+    <div id="race-chips-banner" class="hidden px-3 py-1.5 bg-emerald-500/15 border-b border-emerald-400/35 flex items-center justify-between gap-2 text-[11px]">
+      <span class="font-bold text-emerald-200 truncate">🏆 Premios ganados: <b id="race-chips-val">0</b> 💎</span>
+      <button type="button" onclick="solicitarAcreditacionPremioRace()" class="bg-emerald-400 text-zinc-950 font-black px-2.5 py-1 rounded-full text-[10px] shrink-0 active:scale-95">Pasar a Billetera</button>
+    </div>
+
+    <!-- BLOQUEO PARA USUARIOS QUE NO HAN RECARGADO -->
+    <div id="race-recharge-gate" class="hidden p-4 text-center space-y-3 bg-[#150c30]">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-300 mx-auto flex items-center justify-center text-xl">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <div>
+        <h3 class="text-sm font-black text-white">Exclusivo para Usuarios que Hayan Recargado</h3>
+        <p id="race-gate-desc" class="text-[11px] text-zinc-300 mt-1 leading-relaxed">Para participar en las apuestas de carreras Lucky Race debes tener al menos una recarga de diamantes BEP-20 aprobada.</p>
+      </div>
+      <button type="button" onclick="cerrarLuckyRace();mostrarModalBEP20()" class="w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-zinc-950 font-black py-2.5 rounded-2xl text-xs shadow-lg active:scale-95">
+        💎 Recargar Diamantes (BEP-20)
+      </button>
+    </div>
+
+    <!-- CUERPO PRINCIPAL DEL JUEGO -->
+    <div id="race-game-body" class="p-3 space-y-2.5">
+      <!-- FASE 1: APUESTAS -->
+      <div id="race-bet-view" class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="bg-amber-400 text-zinc-950 font-black text-xs px-2.5 py-1 rounded-lg shadow">???</div>
+          <div class="flex-1 bg-indigo-950/90 border border-indigo-400/35 rounded-full py-1 px-3 text-center text-[11px] font-black text-amber-200 flex items-center justify-center gap-1.5">
+            <span>◄</span>
+            <span id="race-obstacle-label">🚧 Baches</span>
+            <span>►</span>
+          </div>
+          <div class="bg-amber-400 text-zinc-950 font-black text-xs px-2.5 py-1 rounded-lg shadow">???</div>
+        </div>
+
+        <div id="race-cards-grid" class="grid grid-cols-3 gap-2"></div>
+
+        <!-- CONTROLES DE APUESTA + PLAY -->
+        <div class="space-y-2 pt-0.5">
+          <div class="flex items-center gap-1.5 justify-between text-[10px] font-black">
+            <button type="button" onclick="setRaceStake(15)" id="race-chip-15" class="flex-1 py-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-200">💎 15</button>
+            <button type="button" onclick="setRaceStake(50)" id="race-chip-50" class="flex-1 py-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-200">💎 50</button>
+            <button type="button" onclick="setRaceStake(150)" id="race-chip-150" class="flex-1 py-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-200">💎 150</button>
+            <button type="button" onclick="setRaceStake(500)" id="race-chip-500" class="flex-1 py-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-200">💎 500</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex-1 bg-indigo-950/95 border border-indigo-400/40 rounded-full h-11 px-2 flex items-center justify-between">
+              <button type="button" onclick="stepRaceStake(-1)" class="w-8 h-8 rounded-full bg-indigo-800/80 text-white font-black text-sm flex items-center justify-center active:scale-90">-</button>
+              <div class="text-xs font-black text-white tabular-nums flex items-center gap-1">
+                <span class="text-zinc-300 font-bold">Apostar</span>
+                <span>💎</span>
+                <span id="race-stake-val">15</span>
+              </div>
+              <button type="button" onclick="stepRaceStake(1)" class="w-8 h-8 rounded-full bg-indigo-800/80 text-white font-black text-sm flex items-center justify-center active:scale-90">+</button>
+            </div>
+            <button type="button" onclick="apostarYCorrerLuckyRace()" id="race-play-btn" class="h-11 px-5 rounded-full bg-gradient-to-r from-emerald-400 to-green-500 text-zinc-950 font-black text-sm shadow-lg active:scale-95 shrink-0">
+              Play
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FASE 2: PISTA DE CARRERA EN VIVO -->
+      <div id="race-track-view" class="hidden space-y-2">
+        <div class="flex items-center justify-between text-[11px] font-black px-1">
+          <div id="race-traffic-lights" class="bg-zinc-950 border border-zinc-700 rounded-full px-2.5 py-1 flex items-center gap-1.5">
+            <span id="tl-red" class="w-3 h-3 rounded-full bg-red-500"></span>
+            <span id="tl-yellow" class="w-3 h-3 rounded-full bg-zinc-700"></span>
+            <span id="tl-green" class="w-3 h-3 rounded-full bg-zinc-700"></span>
+          </div>
+          <div class="bg-black/45 border border-sky-400/40 rounded-full px-3 py-1 text-sky-300 font-mono tabular-nums">
+            ⚡ <span id="race-speed-val">0</span> km/h
+          </div>
+          <div id="race-my-bet-badge" class="bg-amber-400/20 border border-amber-400/50 text-amber-200 rounded-full px-2.5 py-1 tabular-nums">
+            💎 0
+          </div>
+        </div>
+        <div id="race-lanes-box" class="relative rounded-2xl overflow-hidden border-2 border-white/20 bg-zinc-800 divide-y divide-dashed divide-zinc-500/70"></div>
+      </div>
+
+      <!-- FASE 3: PODIO / RESULTADO -->
+      <div id="race-podium-view" class="hidden py-3 px-2 text-center space-y-2.5">
+        <div id="race-result-banner" class="text-xl font-black italic tracking-tight">🏁 RESULTADO</div>
+        <div class="relative mx-auto w-36 h-24 flex flex-col items-center justify-end">
+          <div id="race-winner-svg" class="w-24 h-16 drop-shadow-2xl"></div>
+          <div class="w-32 h-5 rounded-full bg-gradient-to-r from-indigo-500 via-sky-400 to-purple-500 border border-white/40 shadow-lg"></div>
+        </div>
+        <div id="race-winner-label" class="text-sm font-black text-white"></div>
+        <div id="race-payout-label" class="text-xs font-bold text-amber-300"></div>
+        <button type="button" onclick="reiniciarRondaLuckyRace()" class="px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-400 text-zinc-950 font-black text-xs shadow active:scale-95">
+          Nueva Ronda Ahora
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js?v=11"></script>
 </body>
 </html>
