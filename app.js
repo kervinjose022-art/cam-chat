@@ -29,7 +29,8 @@ function reproducirSonidoRegalo(){
 
 let subTabDesc="descubrir",catFilter="all",subTabFiesta="fiesta",subTabParaTi="parati",reelIdx=0,curPerfilIdx=0,curParty=null,selectedPartySeat=0,curDMId=null;
 let partyRooms=[];
-let pendingVipTarget=null,pendingUnlockVideo=null,activePlayerVideo=null;
+let pendingVipTarget=null,pendingUnlockVideo=null,activePlayerVideo=null,pendingCallTarget=null;
+const CALL_PRICE_2500=2500;
 const AI_IDS=["vanessa","camila","nicole","scarlet"];
 let socialState=JSON.parse(localStorage.getItem("cam_social")||"null")||{following:[],unlockedRooms:[],unlockedVideos:[],raceChipsByUid:{},raceHistory:[],missions:{checkin:false,visit:false,gift:false},xp:0,country:"Venezuela",flag:"🇻🇪",lang:"Español",dms:{}};
 socialState.following=(socialState.following||[]).filter(id=>!AI_IDS.includes(id));
@@ -557,15 +558,15 @@ function entrarShowReal(id,nom,costo,foto,skipGate){
     isReal:true
   };
   const simg=$("stream-img");simg.onerror=()=>{simg.src=DEFAULT_STAGE_SVG;};simg.src=curShow.img;
+  const sav=$("stream-model-avatar");if(sav){sav.onerror=()=>{sav.src=DEFAULT_STAGE_SVG;};sav.src=curShow.img;}
   $("stream-model-name").textContent=nom;
-  $("stream-model-tag").textContent=curShow.categoria==="18+"?"🔞 SALA +18 VIP EN DIRECTO":"🔴 TRANSMISIÓN EN DIRECTO";
+  $("stream-model-tag").textContent=(curShow.categoria==="18+"?"🔞 +18 VIP":"🌟 Sala Normal")+" · 📞 Toca foto (💎 2,500)";
   const catBadge=$("stream-cat-badge");
   if(catBadge){
     catBadge.textContent=curShow.categoria==="18+"?"🔞 SALA +18 VIP":"🌟 SALA NORMAL";
     catBadge.className=curShow.categoria==="18+"?"bg-rose-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full":"bg-emerald-500/90 text-zinc-950 text-[8px] font-black px-2 py-0.5 rounded-full";
   }
   if($("stream-videos-count"))$("stream-videos-count").textContent=(curShow.videos_vip||[]).length;
-  if($("stream-private-btn"))$("stream-private-btn").innerHTML='👑 Privado · 💎 '+curShow.c;
   if($("stream-goal-text"))$("stream-goal-text").textContent=curShow.objetivo_titulo;
   if($("stream-goal-progress"))$("stream-goal-progress").textContent=(curShow.objetivo_actual||0).toLocaleString()+" / "+(curShow.objetivo_meta||5000).toLocaleString()+" 💎";
   $("chat-tokens-val").textContent=user.tokens_balance||0;
@@ -621,9 +622,13 @@ async function confirmarEntradaVIP18(){
   entrarShowReal(target.id,target.n,target.c,target.img,true);
 }
 
-async function activarShowPrivado(){
+function abrirPerfilDesdeShowroom(){
   if(!curShow)return;
-  await enviarRegaloTokens("show_privado",curShow.c||60,"👑 Show Privado (1 min)",curShow);
+  const idx=M.findIndex(x=>x.id===curShow.id);
+  if(idx>=0){
+    cerrarShow();
+    abrirPerfilCreadora(idx);
+  }
 }
 
 function abrirModalVideosCreadoraShow(){
@@ -768,23 +773,6 @@ function animarGesto(t){
   }
 }
 
-function pedirGesto(t){
-  if(!curShow)return;
-  const nom=(user?user.nombre:"Amigo");animarGesto(t);
-  const chat=$("stream-chat-messages");
-  let uReq="",rep="";
-  if(t==="saludo"){uReq="👋 ¡Hola "+curShow.n+"! Un saludo";rep="¡Hola "+escHtml(nom)+"! 👋 Qué gusto tenerte por aquí.";}
-  else if(t==="beso"){uReq="💋 ¡Un saludo especial!";rep="¡Gracias "+escHtml(nom)+"! Te mando un abrazo enorme 💋✨";}
-  else if(t==="guiño"){uReq="😊 ¡Regálanos una sonrisa!";rep="Siempre con la mejor sonrisa para ustedes 😊🌟";}
-  else{uReq="💃 ¡Un poco de baile!";rep="¡Claro que sí! Vamos a animar la sala con música 🎶💃";}
-  chat.innerHTML+='<div class="bg-zinc-900 border border-zinc-800 p-2 rounded-xl text-zinc-200"><div class="font-bold text-zinc-400 text-[10px]">'+escHtml(nom)+'</div><div>'+uReq+'</div></div>';
-  chat.scrollTop=chat.scrollHeight;
-  setTimeout(()=>{
-    chat.innerHTML+='<div class="bg-pink-950/70 border border-pink-500/40 p-2 rounded-xl text-pink-100"><div class="font-bold text-pink-400 text-[10px]">💖 '+escHtml(curShow.n)+'</div><div>'+rep+'</div></div>';
-    chat.scrollTop=chat.scrollHeight;
-  },800);
-}
-
 const GIFT_CATALOG={
   Hot:[
     {id:"beso_afortunado",icon:"💋",name:"Beso Afortunado",cost:177},
@@ -893,9 +881,6 @@ async function confirmarEnvioRegaloDrawer(){
   const label=icon+" "+giftDrawerSel.name+(qty>1?" ×"+qty:"");
   cerrarDrawerRegalos();
   await enviarRegaloTokens(giftDrawerSel.id,total,label,giftTargetObj,qty,icon);
-}
-async function enviarRegaloRapido(id,cost,label){
-  await enviarRegaloTokens(id,cost,label,curShow);
 }
 
 function mostrarToastRegalo(emisor,modelo,regalo,tokens){
@@ -1550,7 +1535,7 @@ function renderParaTi(){
   '<div class="absolute bottom-3 left-3 right-20 z-20 space-y-1.5">'+
     '<div onclick="abrirPerfilCreadora('+idx+')" class="cursor-pointer flex items-center gap-2"><span class="text-base font-black text-white drop-shadow">'+m.n+'</span><span class="bg-purple-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">'+m.lv+'</span></div>'+
     '<p class="text-[11px] text-zinc-200 line-clamp-2">'+m.bio+'</p>'+
-    '<div class="flex items-center justify-between text-[10px] font-bold"><span class="bg-black/60 text-zinc-200 px-2 py-0.5 rounded-full border border-white/10">'+m.flag+' '+m.lang+'</span><span class="text-sky-300 font-mono">💎 '+m.c+'/min</span></div>'+
+    '<div class="flex items-center justify-between text-[10px] font-bold"><span class="bg-black/60 text-zinc-200 px-2 py-0.5 rounded-full border border-white/10">'+m.flag+' '+m.lang+'</span><span class="text-sky-300 font-mono">📞 💎 2,500</span></div>'+
   '</div>';
 }
 
@@ -1577,8 +1562,8 @@ function abrirPerfilCreadora(i){
     $("cp-cat-label").textContent=is18?"🔞 +18 VIP · Entrada 💎 "+m.precio_vip:"🌟 Sala Normal";
     $("cp-cat-label").className=is18?"font-bold text-rose-400":"font-bold text-emerald-300";
   }
-  if($("cp-enter-label"))$("cp-enter-label").textContent=(m.categoria==="18+"&&!hasRoomAccess(m))?("Entrar 💎 "+m.precio_vip):"Entrar a Sala";
-  $("cp-rate").textContent="💎 "+m.c+"/min privado";
+  if($("cp-enter-label"))$("cp-enter-label").textContent=(m.categoria==="18+"&&!hasRoomAccess(m))?("Sala 💎 "+m.precio_vip):"Ver Sala";
+  $("cp-rate").textContent="💎 2,500 / llamada";
   const vids=Array.isArray(m.videos_vip)?m.videos_vip:[];
   $("cp-album-counter").textContent="Videos ("+vids.length+")";
   const isF=socialState.following.includes(m.id);
@@ -1616,6 +1601,59 @@ function abrirRegaloDesdePerfil(){
 }
 function abrirShowDesdePerfil(){cerrarPerfilCreadora();abrirShow(curPerfilIdx);}
 function abrirChatDesdePerfil(){if(!M[curPerfilIdx])return;cerrarPerfilCreadora();abrirModalMensajes(M[curPerfilIdx].id);}
+function abrirSolicitudLlamada2500(){
+  const m=M[curPerfilIdx];if(!m)return;
+  if(!user||!auth||!auth.currentUser){cerrarPerfilCreadora();mostrarModalAuth("login");return;}
+  pendingCallTarget=m;
+  if($("call-req-avatar"))$("call-req-avatar").src=m.img||DEFAULT_STAGE_SVG;
+  if($("call-req-name"))$("call-req-name").textContent=m.n;
+  const mod=$("modal-call-request");
+  if(mod){mod.classList.remove("hidden");mod.classList.add("flex");}
+}
+async function confirmarLlamada2500(){
+  if(!pendingCallTarget)return;
+  if(!user||!auth||!auth.currentUser){mostrarModalAuth("login");return;}
+  const m=pendingCallTarget;
+  const price=CALL_PRICE_2500;
+  const isAdm=isAdmin(user.email,user.rol);
+  if(!isAdm&&(user.tokens_balance||0)<price){
+    $("modal-call-request").classList.add("hidden");
+    alertar("Saldo insuficiente para pedir videollamada (💎 2,500). Recarga con BEP-20.");
+    mostrarModalBEP20();
+    return;
+  }
+  if(!isAdm){
+    const nb=Math.max(0,(user.tokens_balance||0)-price);
+    try{
+      if(db)await db.collection("Usuarios").doc(auth.currentUser.uid).update({tokens_balance:nb});
+      user.tokens_balance=nb;updateUI(user);
+    }catch(e){alertar("No se pudo procesar la solicitud de llamada.");return;}
+  }
+  if(db){
+    db.collection("Regalos").add({
+      emisorUid:auth.currentUser.uid,
+      emisor:user.nombre||user.email,
+      modeloId:m.id,
+      modelo:m.n,
+      regalo:"📞 Solicitud de Videollamada (💎 2,500)",
+      tipo:"llamada_2500",
+      tokens:price,
+      usd:Number((price/4000).toFixed(4)),
+      fecha:new Date().toISOString()
+    }).catch(()=>{});
+  }
+  pendingCallTarget=null;
+  $("modal-call-request").classList.add("hidden");
+  cerrarPerfilCreadora();
+  reproducirSonidoRegalo();
+  alertar("📞 Solicitud de videollamada enviada a "+m.n+" (💎 2,500).");
+  entrarShowReal(m.id,m.n,m.c,m.img,true);
+  const chat=$("stream-chat-messages");
+  if(chat){
+    chat.innerHTML+='<div class="bg-pink-500/20 border border-pink-400/50 p-2 rounded-xl text-pink-100 text-[11px]"><div class="font-black text-pink-300">📞 Videollamada Privada Solicitada</div><div>Pagaste <b>💎 2,500</b> · Conectando con <b>'+escHtml(m.n)+'</b>...</div></div>';
+    chat.scrollTop=chat.scrollHeight;
+  }
+}
 
 /* MENSAJES DIRECTOS + PIP EN VIVO */
 function abrirModalMensajes(directId){

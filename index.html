@@ -527,33 +527,25 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       <div id="floating-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
       <div id="model-gesture-badge" class="hidden absolute top-11 left-2.5 z-30 bg-pink-950/90 border border-pink-400 text-pink-200 text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur shadow-xl transition-all"></div>
 
-      <!-- GESTOS DIRECTOS -->
-      <div class="absolute bottom-20 left-2.5 right-2.5 flex gap-1.5 z-20 overflow-x-auto pb-0.5">
-        <button type="button" onclick="pedirGesto('saludo')" class="bg-black/75 hover:bg-pink-900 border border-white/20 text-white text-[10px] px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">👋 Saludo</button>
-        <button type="button" onclick="pedirGesto('beso')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[10px] px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">💋 Beso</button>
-        <button type="button" onclick="pedirGesto('guiño')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[10px] px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">😉 Sonrisa</button>
-        <button type="button" onclick="pedirGesto('baile')" class="bg-black/75 hover:bg-pink-900 border border-pink-500/50 text-white text-[10px] px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 active:scale-95 shadow font-bold">💃 Baile</button>
-      </div>
-
-      <!-- BARRA INFERIOR DE META, PROPINA Y PRIVADO (ESTILO CLUB VIP) -->
+      <!-- BARRA INFERIOR LIMPIA DE SALA, JUEGOS Y VIDEOS -->
       <div class="absolute bottom-2 left-2.5 right-2.5 space-y-1.5 z-20">
-        <div class="flex items-end justify-between gap-2">
-          <div class="min-w-0">
-            <h4 id="stream-model-name" class="text-sm font-black text-white truncate"></h4>
-            <p id="stream-model-tag" class="text-[9px] text-pink-300 font-bold">Show en Vivo VIP</p>
-          </div>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="abrirPerfilDesdeShowroom()" class="flex items-center gap-2 min-w-0 text-left group active:scale-95" title="Ver perfil y pedir llamada (💎 2,500)">
+            <div class="relative shrink-0">
+              <img id="stream-model-avatar" src="" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full object-cover border-2 border-pink-400 shadow">
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-pink-600 text-white text-[8px] flex items-center justify-center border border-black"><i class="fa-solid fa-phone"></i></span>
+            </div>
+            <div class="min-w-0">
+              <h4 id="stream-model-name" class="text-sm font-black text-white truncate drop-shadow"></h4>
+              <p id="stream-model-tag" class="text-[9px] text-pink-300 font-bold truncate">Toca su foto · Llamada 💎 2,500</p>
+            </div>
+          </button>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="abrirLuckyRace()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2.5 py-1.5 rounded-full text-[10px] shadow flex items-center gap-1 active:scale-95" title="Lucky Race · Carreras">
-              🏎️ Race
+            <button onclick="abrirLuckyRace()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 text-white font-black px-3 py-1.5 rounded-full text-[10px] shadow flex items-center gap-1 shrink-0 active:scale-95" title="Juegos de Carreras">
+              🎮 Juegos
             </button>
-            <button onclick="abrirModalVideosCreadoraShow()" class="bg-zinc-900/90 border border-pink-400/50 text-pink-200 font-black px-2.5 py-1.5 rounded-full text-[10px] shadow flex items-center gap-1 active:scale-95">
+            <button onclick="abrirModalVideosCreadoraShow()" class="bg-zinc-900/90 border border-pink-400/50 text-pink-200 font-black px-2.5 py-1.5 rounded-full text-[10px] shadow flex items-center gap-1 shrink-0 active:scale-95">
               🎬 <span id="stream-videos-count">0</span>
-            </button>
-            <button onclick="abrirDrawerRegalos()" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black px-3 py-1.5 rounded-full text-[11px] shadow flex items-center gap-1 active:scale-95">
-              <i class="fa-solid fa-coins"></i> Propina
-            </button>
-            <button onclick="activarShowPrivado()" id="stream-private-btn" class="bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 font-black px-3 py-1.5 rounded-full text-[11px] shadow flex items-center gap-1 active:scale-95">
-              👑 Privado
             </button>
           </div>
         </div>
@@ -572,7 +564,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       </div>
     </div>
 
-    <!-- PANEL DERECHO: CHAT + BOTÓN REGALOS -->
+    <!-- PANEL DERECHO: CHAT + JUEGOS & REGALOS -->
     <div class="w-full md:w-80 h-64 md:h-full bg-[#10121d] border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col justify-between">
       <div class="p-2 border-b border-zinc-800 flex justify-between items-center text-xs font-bold text-zinc-300">
         <span><i class="fa-solid fa-comments text-pink-500 mr-1"></i> Chat en Vivo</span>
@@ -580,12 +572,14 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       </div>
       <div id="stream-chat-messages" class="flex-1 p-2 overflow-y-auto space-y-1.5 text-xs"></div>
 
-      <!-- ACCESOS RÁPIDOS DE REGALO -->
-      <div class="px-2 py-1.5 bg-zinc-950 border-t border-zinc-800 flex items-center gap-1.5 overflow-x-auto text-[10px] font-bold">
-        <button onclick="enviarRegaloRapido('beso_afortunado', 15, '💋 Beso Afortunado')" class="bg-zinc-900 hover:bg-zinc-800 border border-pink-500/30 text-pink-200 px-2 py-1 rounded-lg shrink-0">💋 💎15</button>
-        <button onclick="enviarRegaloRapido('lucky_cat', 25, '🐱 Lucky Cat')" class="bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 text-amber-200 px-2 py-1 rounded-lg shrink-0">🐱 💎25</button>
-        <button onclick="enviarRegaloRapido('rosa_eterna', 50, '🌹 Rosa Eterna')" class="bg-zinc-900 hover:bg-zinc-800 border border-rose-500/30 text-rose-200 px-2 py-1 rounded-lg shrink-0">🌹 💎50</button>
-        <button onclick="abrirDrawerRegalos()" class="ml-auto bg-amber-500 text-zinc-950 font-black px-2.5 py-1 rounded-lg shrink-0 flex items-center gap-1"><i class="fa-solid fa-gift"></i> Más</button>
+      <!-- BARRA DE JUEGOS Y CAJÓN DE REGALOS -->
+      <div class="px-2 py-1.5 bg-zinc-950 border-t border-zinc-800 flex items-center justify-between gap-2 text-[10px] font-bold">
+        <button onclick="abrirLuckyRace()" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black px-3 py-1 rounded-lg shrink-0 flex items-center gap-1.5 shadow active:scale-95">
+          <span>🏎️</span><span>Juegos · Lucky Race</span>
+        </button>
+        <button onclick="abrirDrawerRegalos()" class="bg-amber-500 text-zinc-950 font-black px-3 py-1 rounded-lg shrink-0 flex items-center gap-1 shadow active:scale-95">
+          <i class="fa-solid fa-gift"></i> Regalos
+        </button>
       </div>
 
       <form onsubmit="enviarMensajeChat(event)" class="p-2 bg-[#0a0c14] border-t border-zinc-800 flex gap-1.5">
@@ -889,17 +883,20 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
 <!-- MODAL PERFIL DETALLADO DE CREADORA (ESTILO BOTTOM SHEET / CARD) -->
 <div id="modal-perfil-creadora" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-3">
   <div class="bg-[#111320] border border-pink-500/40 rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-visible relative shadow-2xl mt-12 sm:mt-0">
-    <!-- AVATAR CIRCULAR SOBRESALIENTE -->
-    <div class="flex justify-center -mt-10 relative z-20">
-      <div class="w-20 h-20 rounded-full p-[3px] bg-gradient-to-tr from-amber-400 via-pink-500 to-rose-500 shadow-xl relative">
+    <!-- AVATAR CIRCULAR SOBRESALIENTE (TOCAR PARA PEDIR LLAMADA 💎 2,500) -->
+    <div class="flex flex-col items-center -mt-10 relative z-20">
+      <button type="button" onclick="abrirSolicitudLlamada2500()" class="w-20 h-20 rounded-full p-[3px] bg-gradient-to-tr from-amber-400 via-pink-500 to-rose-500 shadow-xl relative active:scale-95 transition" title="Toca para pedir videollamada · 💎 2,500">
         <img id="cp-avatar" src="" referrerpolicy="no-referrer" class="w-full h-full rounded-full object-cover border-2 border-[#111320]">
-        <span id="cp-live-dot" class="hidden absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-[#111320]"></span>
-      </div>
+        <span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-pink-600 text-white text-[10px] flex items-center justify-center ring-2 ring-[#111320] shadow"><i class="fa-solid fa-phone"></i></span>
+        <span id="cp-live-dot" class="hidden absolute top-1 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-[#111320]"></span>
+      </button>
+      <span class="text-[9px] text-pink-300 font-bold mt-1">Toca su foto para pedir llamada · 💎 2,500</span>
     </div>
 
-    <div class="px-4 pt-2 pb-1 flex items-center justify-between">
+    <div class="px-4 pt-1 pb-1 flex items-center justify-between">
       <button onclick="alertar('⚠️ Reporte enviado para revisión.')" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400 hover:text-amber-300 flex items-center justify-center text-xs" title="Reportar"><i class="fa-solid fa-triangle-exclamation"></i></button>
       <div class="flex items-center gap-1.5">
+        <button onclick="abrirShowDesdePerfil()" class="bg-zinc-900 border border-pink-500/40 text-pink-200 text-xs font-black px-3 py-1 rounded-full shadow active:scale-95">🔴 <span id="cp-enter-label">Ver Sala</span></button>
         <button id="cp-follow-btn" onclick="toggleSeguirCreadora()" class="bg-sky-500 hover:bg-sky-400 text-white text-xs font-black px-3 py-1 rounded-full shadow active:scale-95">+ Seguir</button>
         <button onclick="cerrarPerfilCreadora()" class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -938,9 +935,9 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       <button onclick="abrirRegaloDesdePerfil()" class="bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 font-black py-2.5 rounded-full text-xs shadow flex items-center justify-center gap-1.5 active:scale-95">
         <i class="fa-solid fa-gift"></i> Enviar regalo
       </button>
-      <button onclick="abrirShowDesdePerfil()" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black py-2 rounded-full text-xs shadow flex flex-col items-center justify-center leading-tight active:scale-95">
-        <span class="flex items-center gap-1"><i class="fa-solid fa-video"></i> <span id="cp-enter-label">Entrar a Sala</span></span>
-        <span id="cp-rate" class="text-[9px] text-pink-100 font-mono">💎 60/min</span>
+      <button onclick="abrirSolicitudLlamada2500()" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black py-2 rounded-full text-xs shadow flex flex-col items-center justify-center leading-tight active:scale-95">
+        <span class="flex items-center gap-1"><i class="fa-solid fa-phone"></i> Pedir Llamada</span>
+        <span id="cp-rate" class="text-[9px] text-pink-100 font-mono">💎 2,500 / llamada</span>
       </button>
     </div>
     <img id="cp-cover" src="" class="hidden">
@@ -990,12 +987,17 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       <div id="party-gift-fx-layer" class="absolute inset-0 pointer-events-none flex items-center justify-center z-30"></div>
     </div>
 
-    <!-- CHAT EN VIVO SUPERPUESTO + INSIGNIA RANKING -->
+    <!-- CHAT EN VIVO SUPERPUESTO + BOTONES JUEGOS Y RANKING -->
     <div class="relative z-10 flex-1 min-h-0 px-3 pb-2 flex flex-col justify-end">
-      <div id="party-chat-messages" class="overflow-y-auto space-y-1.5 text-xs pr-1 max-h-full"></div>
-      <button onclick="cerrarPartyRoom();abrirModalRanking()" class="absolute bottom-3 right-3 bg-gradient-to-br from-amber-500/90 to-pink-600/90 border border-amber-300/60 text-white rounded-2xl px-2.5 py-1.5 text-[10px] font-black shadow-lg flex items-center gap-1 active:scale-95">
-        <i class="fa-solid fa-crown text-amber-200"></i> Top Sala
-      </button>
+      <div id="party-chat-messages" class="overflow-y-auto space-y-1.5 text-xs pr-24 max-h-full"></div>
+      <div class="absolute bottom-3 right-3 flex flex-col items-end gap-1.5">
+        <button onclick="abrirLuckyRace()" class="bg-gradient-to-r from-indigo-600 to-purple-600 border border-indigo-300/60 text-white rounded-2xl px-2.5 py-1.5 text-[10px] font-black shadow-lg flex items-center gap-1 active:scale-95">
+          <span>🏎️</span> Juegos
+        </button>
+        <button onclick="cerrarPartyRoom();abrirModalRanking()" class="bg-gradient-to-br from-amber-500/90 to-pink-600/90 border border-amber-300/60 text-white rounded-2xl px-2.5 py-1.5 text-[10px] font-black shadow-lg flex items-center gap-1 active:scale-95">
+          <i class="fa-solid fa-crown text-amber-200"></i> Top Sala
+        </button>
+      </div>
     </div>
 
     <!-- BARRA INFERIOR DE ACCIONES (ESTILO PARTY ROOM) -->
@@ -1240,6 +1242,29 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   </div>
 </div>
 
+<!-- MODAL SOLICITAR VIDEOLLAMADA PRIVADA (💎 2,500) -->
+<div id="modal-call-request" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[68] bg-black/90 backdrop-blur-sm hidden items-center justify-center p-3">
+  <div class="bg-[#121422] border border-pink-500/50 rounded-3xl max-w-sm w-full p-5 shadow-2xl relative text-center space-y-3">
+    <button onclick="$('modal-call-request').classList.add('hidden')" class="absolute top-3 right-3 text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    <div class="relative w-20 h-20 mx-auto">
+      <img id="call-req-avatar" src="" referrerpolicy="no-referrer" class="w-20 h-20 rounded-full object-cover border-2 border-pink-500 shadow-lg">
+      <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-pink-600 text-white text-xs flex items-center justify-center border-2 border-[#121422]"><i class="fa-solid fa-phone"></i></span>
+    </div>
+    <div>
+      <span class="inline-block bg-pink-600/20 border border-pink-500/40 text-pink-300 text-[10px] font-black px-2.5 py-0.5 rounded-full mb-1">📞 VIDEOLLAMADA PRIVADA</span>
+      <h3 id="call-req-name" class="text-base font-black text-white"></h3>
+      <p class="text-[11px] text-zinc-300 mt-1">Solicita una videollamada directa 1 a 1 con esta modelo.</p>
+    </div>
+    <div class="bg-zinc-950 border border-pink-500/30 rounded-2xl p-3 flex items-center justify-between text-xs">
+      <span class="text-zinc-300 font-bold">Costo de la llamada</span>
+      <span class="text-amber-300 font-black font-mono text-sm">💎 2,500</span>
+    </div>
+    <button onclick="confirmarLlamada2500()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black py-2.5 rounded-2xl text-xs shadow-lg flex items-center justify-center gap-1.5 active:scale-95">
+      <i class="fa-solid fa-phone"></i> Pedir Llamada · 💎 2,500
+    </button>
+  </div>
+</div>
+
 <!-- MODAL LUCKY RACE (APUESTAS DE CARRERAS EN SALAS · SOLO RECARGADOS) -->
 <div id="modal-lucky-race" onclick="if(event.target===this)cerrarLuckyRace()" class="fixed inset-0 z-[62] bg-black/65 backdrop-blur-[2px] hidden items-end sm:items-center justify-center p-0 sm:p-3">
   <div class="bg-gradient-to-b from-[#2e1065] via-[#3b1578] to-[#1e1042] border-t-2 sm:border-2 border-indigo-400/50 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl relative text-white">
@@ -1390,6 +1415,6 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   </div>
 </div>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
