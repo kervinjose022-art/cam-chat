@@ -279,6 +279,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
         <button onclick="cambiarSubTabDescubrir('descubrir')" id="subtab-desc-descubrir" class="text-sky-400 border-b-2 border-sky-400 pb-0.5">Descubrir</button>
         <button onclick="cambiarSubTabDescubrir('amigos')" id="subtab-desc-amigos" class="text-zinc-400 hover:text-white transition">Amigos</button>
         <button onclick="cambiarSubTabDescubrir('videos')" id="subtab-desc-videos" class="text-zinc-400 hover:text-white transition flex items-center gap-1">🎬 Videos VIP</button>
+        <button onclick="abrirCentroJuegos()" class="text-amber-300 hover:text-amber-200 transition flex items-center gap-1 shrink-0">🎮 Juegos</button>
       </div>
       <button onclick="abrirModalRanking()" class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shadow shrink-0 active:scale-95" title="Top Ranking">
         <i class="fa-solid fa-trophy text-sm"></i>
@@ -541,7 +542,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
             </div>
           </button>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="abrirLuckyRace()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 text-white font-black px-3 py-1.5 rounded-full text-[10px] shadow flex items-center gap-1 shrink-0 active:scale-95" title="Juegos de Carreras">
+            <button onclick="abrirCentroJuegos()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 text-white font-black px-3 py-1.5 rounded-full text-[10px] shadow flex items-center gap-1 shrink-0 active:scale-95" title="Sala de Juegos de Apuestas">
               🎮 Juegos
             </button>
             <button onclick="abrirModalVideosCreadoraShow()" class="bg-zinc-900/90 border border-pink-400/50 text-pink-200 font-black px-2.5 py-1.5 rounded-full text-[10px] shadow flex items-center gap-1 shrink-0 active:scale-95">
@@ -574,8 +575,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
 
       <!-- BARRA DE JUEGOS Y CAJÓN DE REGALOS -->
       <div class="px-2 py-1.5 bg-zinc-950 border-t border-zinc-800 flex items-center justify-between gap-2 text-[10px] font-bold">
-        <button onclick="abrirLuckyRace()" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black px-3 py-1 rounded-lg shrink-0 flex items-center gap-1.5 shadow active:scale-95">
-          <span>🏎️</span><span>Juegos · Lucky Race</span>
+        <button onclick="abrirCentroJuegos()" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black px-3 py-1 rounded-lg shrink-0 flex items-center gap-1.5 shadow active:scale-95">
+          <span>🎮</span><span>Juegos de Apuestas</span>
         </button>
         <button onclick="abrirDrawerRegalos()" class="bg-amber-500 text-zinc-950 font-black px-3 py-1 rounded-lg shrink-0 flex items-center gap-1 shadow active:scale-95">
           <i class="fa-solid fa-gift"></i> Regalos
@@ -991,8 +992,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
     <div class="relative z-10 flex-1 min-h-0 px-3 pb-2 flex flex-col justify-end">
       <div id="party-chat-messages" class="overflow-y-auto space-y-1.5 text-xs pr-24 max-h-full"></div>
       <div class="absolute bottom-3 right-3 flex flex-col items-end gap-1.5">
-        <button onclick="abrirLuckyRace()" class="bg-gradient-to-r from-indigo-600 to-purple-600 border border-indigo-300/60 text-white rounded-2xl px-2.5 py-1.5 text-[10px] font-black shadow-lg flex items-center gap-1 active:scale-95">
-          <span>🏎️</span> Juegos
+        <button onclick="abrirCentroJuegos()" class="bg-gradient-to-r from-indigo-600 to-purple-600 border border-indigo-300/60 text-white rounded-2xl px-2.5 py-1.5 text-[10px] font-black shadow-lg flex items-center gap-1 active:scale-95">
+          <span>🎮</span> Juegos
         </button>
         <button onclick="cerrarPartyRoom();abrirModalRanking()" class="bg-gradient-to-br from-amber-500/90 to-pink-600/90 border border-amber-300/60 text-white rounded-2xl px-2.5 py-1.5 text-[10px] font-black shadow-lg flex items-center gap-1 active:scale-95">
           <i class="fa-solid fa-crown text-amber-200"></i> Top Sala
@@ -1014,8 +1015,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       <button type="button" id="party-mic-btn" onclick="alternarMiMicParty()" class="w-10 h-10 rounded-full bg-zinc-900/90 border border-white/10 text-emerald-400 flex items-center justify-center text-sm shrink-0 active:scale-90" title="Subir o silenciar micrófono">
         <i class="fa-solid fa-microphone"></i>
       </button>
-      <button type="button" onclick="abrirLuckyRace()" class="w-10 h-10 rounded-full bg-indigo-500/25 border border-indigo-400/60 text-indigo-200 flex items-center justify-center text-sm shrink-0 active:scale-90" title="Lucky Race · Carreras">
-        <i class="fa-solid fa-flag-checkered"></i>
+      <button type="button" onclick="abrirCentroJuegos()" class="w-10 h-10 rounded-full bg-indigo-500/25 border border-indigo-400/60 text-indigo-200 flex items-center justify-center text-sm shrink-0 active:scale-90" title="Sala de Juegos de Apuestas">
+        <i class="fa-solid fa-gamepad"></i>
       </button>
       <button type="button" onclick="abrirRegaloDesdeParty('Lucky')" class="w-10 h-10 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 flex items-center justify-center text-sm shrink-0 active:scale-90" title="Regalos Lucky">
         <i class="fa-solid fa-dice"></i>
@@ -1270,9 +1271,14 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   <div class="bg-gradient-to-b from-[#2e1065] via-[#3b1578] to-[#1e1042] border-t-2 sm:border-2 border-indigo-400/50 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl relative text-white">
     <!-- CABECERA RACING -->
     <div class="relative px-3 pt-2.5 pb-2 bg-gradient-to-r from-sky-900/90 via-indigo-900/95 to-purple-900/90 border-b border-white/15 flex items-center justify-between">
-      <button type="button" onclick="toggleRaceSubpanel('history')" class="w-8 h-8 rounded-full bg-black/35 border border-white/15 text-amber-300 flex items-center justify-center text-xs active:scale-90" title="Historial">
-        <i class="fa-solid fa-clock-rotate-left"></i>
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="cerrarLuckyRace();abrirCentroJuegos()" class="h-8 px-2.5 rounded-full bg-black/35 border border-white/15 text-white flex items-center gap-1 text-[10px] font-black active:scale-90" title="Volver al Lobby de Juegos">
+          <i class="fa-solid fa-arrow-left"></i> Juegos
+        </button>
+        <button type="button" onclick="toggleRaceSubpanel('history')" class="w-8 h-8 rounded-full bg-black/35 border border-white/15 text-amber-300 flex items-center justify-center text-xs active:scale-90" title="Historial">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </button>
+      </div>
       <div class="text-center leading-none">
         <div class="text-[9px] font-black tracking-widest text-sky-300 uppercase">🏁 Sala de Carreras</div>
         <div class="text-lg font-black italic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-white to-sky-300 drop-shadow">LUCKY RACE</div>
@@ -1317,7 +1323,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
       </div>
       <p>1. Exclusivo para usuarios con al menos una recarga BEP-20 aprobada.</p>
       <p>2. Elige tu monto de apuesta y selecciona un vehículo (SUV, Motocicleta o Camión monstruo).</p>
-      <p>3. ¡Cuidado con las condiciones de pista! El vehículo ganador multiplica tu apuesta al instante.</p>
+      <p>3. Premios fijos al ganar: 💎 15 → 💎 25 · 💎 50 → 💎 80 · 💎 150 → 💎 180 · 💎 500 → 💎 900.</p>
     </div>
 
     <div id="race-chips-banner" class="hidden px-3 py-1.5 bg-emerald-500/15 border-b border-emerald-400/35 flex items-center justify-between gap-2 text-[11px]">
@@ -1357,11 +1363,11 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
 
         <!-- CONTROLES DE APUESTA + PLAY -->
         <div class="space-y-2 pt-0.5">
-          <div class="flex items-center gap-1.5 justify-between text-[10px] font-black">
-            <button type="button" onclick="setRaceStake(15)" id="race-chip-15" class="flex-1 py-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-200">💎 15</button>
-            <button type="button" onclick="setRaceStake(50)" id="race-chip-50" class="flex-1 py-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-200">💎 50</button>
-            <button type="button" onclick="setRaceStake(150)" id="race-chip-150" class="flex-1 py-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-200">💎 150</button>
-            <button type="button" onclick="setRaceStake(500)" id="race-chip-500" class="flex-1 py-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-200">💎 500</button>
+          <div class="grid grid-cols-4 gap-1.5 text-[10px] font-black">
+            <button type="button" onclick="setRaceStake(15)" id="race-chip-15" class="py-1.5 px-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-100 leading-tight"><span class="block">💎 15</span><span class="block text-[9px] font-bold opacity-85">Gana 25</span></button>
+            <button type="button" onclick="setRaceStake(50)" id="race-chip-50" class="py-1.5 px-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-100 leading-tight"><span class="block">💎 50</span><span class="block text-[9px] font-bold opacity-85">Gana 80</span></button>
+            <button type="button" onclick="setRaceStake(150)" id="race-chip-150" class="py-1.5 px-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-100 leading-tight"><span class="block">💎 150</span><span class="block text-[9px] font-bold opacity-85">Gana 180</span></button>
+            <button type="button" onclick="setRaceStake(500)" id="race-chip-500" class="py-1.5 px-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-100 leading-tight"><span class="block">💎 500</span><span class="block text-[9px] font-bold opacity-85">Gana 900</span></button>
           </div>
           <div class="flex items-center gap-2">
             <div class="flex-1 bg-indigo-950/95 border border-indigo-400/40 rounded-full h-11 px-2 flex items-center justify-between">
@@ -1415,6 +1421,121 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#08090f;color:#f1f5f9
   </div>
 </div>
 
-<script src="app.js?v=13"></script>
+<!-- MODAL CENTRO DE JUEGOS VIP (LOBBY DE APUESTAS ESTILO CASINO) -->
+<div id="modal-games-hub" onclick="if(event.target===this)cerrarCentroJuegos()" class="fixed inset-0 z-[61] bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-3">
+  <div class="bg-[#081c29] border-t-2 sm:border-2 border-teal-400/40 rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl text-white">
+    <!-- CABECERA CASINO -->
+    <div class="px-4 pt-3 pb-2.5 bg-gradient-to-r from-[#062a3d] via-[#0b3948] to-[#062a3d] border-b border-teal-400/20 flex items-center justify-between gap-2 shrink-0">
+      <div>
+        <div class="text-[10px] font-black tracking-wider text-amber-300 uppercase">Centro de Apuestas</div>
+        <h3 class="text-base font-black text-white leading-tight">Sala de Juegos VIP</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="cerrarCentroJuegos();mostrarModalBEP20()" class="bg-[#05141e] border border-amber-400/50 rounded-full px-2.5 py-1 flex items-center gap-1 text-xs font-black tabular-nums active:scale-95">
+          <span>💎</span>
+          <span id="hub-balance-val">0</span>
+          <span class="w-4 h-4 rounded-full bg-amber-400 text-zinc-950 font-black text-[10px] flex items-center justify-center">+</span>
+        </button>
+        <button type="button" onclick="cerrarCentroJuegos()" class="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-zinc-200 flex items-center justify-center text-xs active:scale-90"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <!-- PREMIOS ACUMULADOS -->
+    <div id="hub-chips-banner" class="hidden px-3.5 py-2 bg-emerald-500/15 border-b border-emerald-400/35 flex items-center justify-between gap-2 text-[11px] shrink-0">
+      <span class="font-bold text-emerald-200 truncate">🏆 Premios ganados: <b id="hub-chips-val">0</b> 💎</span>
+      <button type="button" onclick="solicitarAcreditacionPremioRace()" class="bg-emerald-400 text-zinc-950 font-black px-2.5 py-1 rounded-full text-[10px] shrink-0 active:scale-95">Pasar a Billetera</button>
+    </div>
+
+    <!-- BLOQUEO SI NO HA RECARGADO BEP-20 -->
+    <div id="hub-recharge-gate" class="hidden p-5 text-center space-y-3 bg-[#071824]">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-300 mx-auto flex items-center justify-center text-xl">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <div>
+        <h4 class="text-sm font-black text-white">Exclusivo para Usuarios que Hayan Recargado</h4>
+        <p id="hub-gate-desc" class="text-[11px] text-zinc-300 mt-1 leading-relaxed">Para jugar y apostar diamantes debes tener al menos una recarga BEP-20 aprobada.</p>
+      </div>
+      <button type="button" onclick="cerrarCentroJuegos();mostrarModalBEP20()" class="w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-zinc-950 font-black py-2.5 rounded-2xl text-xs shadow-lg active:scale-95">
+        💎 Recargar Diamantes (BEP-20)
+      </button>
+    </div>
+
+    <!-- CONTENIDO LOBBY -->
+    <div id="hub-body" class="flex-1 overflow-y-auto p-3.5 space-y-3">
+      <!-- BANNER DE PREMIOS FIJOS -->
+      <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-sky-500/20 border border-amber-400/35 px-3 py-2 text-center">
+        <div class="text-[10px] font-black text-amber-300 uppercase tracking-wider">Tabla de Premios · Crash × Altura en Vivo</div>
+        <div class="text-[11px] font-bold text-white mt-0.5 tabular-nums">💎 15 → 25 · 💎 50 → 80 · 💎 150 → 180 · 💎 500 → 900</div>
+      </div>
+
+      <!-- CATEGORÍAS -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] font-bold" id="hub-cat-bar">
+        <button type="button" onclick="filtrarHubJuegos('all')" id="hub-cat-all" class="px-3 py-1.5 rounded-xl bg-amber-400 text-zinc-950 font-black shrink-0 whitespace-nowrap">Todos</button>
+        <button type="button" onclick="filtrarHubJuegos('crash')" id="hub-cat-crash" class="px-3 py-1.5 rounded-xl bg-[#0e2a3b] border border-teal-500/25 text-zinc-200 shrink-0 whitespace-nowrap">Crash</button>
+        <button type="button" onclick="filtrarHubJuegos('minas')" id="hub-cat-minas" class="px-3 py-1.5 rounded-xl bg-[#0e2a3b] border border-teal-500/25 text-zinc-200 shrink-0 whitespace-nowrap">Minas</button>
+        <button type="button" onclick="filtrarHubJuegos('plinko')" id="hub-cat-plinko" class="px-3 py-1.5 rounded-xl bg-[#0e2a3b] border border-teal-500/25 text-zinc-200 shrink-0 whitespace-nowrap">Plinko</button>
+        <button type="button" onclick="filtrarHubJuegos('fortuna')" id="hub-cat-fortuna" class="px-3 py-1.5 rounded-xl bg-[#0e2a3b] border border-teal-500/25 text-zinc-200 shrink-0 whitespace-nowrap">Fortuna</button>
+        <button type="button" onclick="filtrarHubJuegos('slots')" id="hub-cat-slots" class="px-3 py-1.5 rounded-xl bg-[#0e2a3b] border border-teal-500/25 text-zinc-200 shrink-0 whitespace-nowrap">Slots</button>
+        <button type="button" onclick="filtrarHubJuegos('loteria')" id="hub-cat-loteria" class="px-3 py-1.5 rounded-xl bg-[#0e2a3b] border border-teal-500/25 text-zinc-200 shrink-0 whitespace-nowrap">Lotería</button>
+        <button type="button" onclick="filtrarHubJuegos('mesa')" id="hub-cat-mesa" class="px-3 py-1.5 rounded-xl bg-[#0e2a3b] border border-teal-500/25 text-zinc-200 shrink-0 whitespace-nowrap">Hilo / Mesa</button>
+      </div>
+
+      <!-- CUADRÍCULA DE JUEGOS -->
+      <div id="hub-games-grid" class="grid grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL JUEGO ARCADE / CASINO UNIFICADO (SPACEMAN, RULETA FORTUNA, SLOTS 777, LA GRANJITA, DADOS) -->
+<div id="modal-casino-game" onclick="if(event.target===this)cerrarJuegoCasino()" class="fixed inset-0 z-[63] bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-3">
+  <div class="bg-[#0b1326] border-t-2 sm:border-2 border-amber-400/40 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl text-white">
+    <!-- CABECERA -->
+    <div class="px-3 py-2.5 bg-gradient-to-r from-[#131d3b] via-[#1c264f] to-[#131d3b] border-b border-white/10 flex items-center justify-between gap-2">
+      <button type="button" onclick="cerrarJuegoCasino();abrirCentroJuegos()" class="h-8 px-2.5 rounded-full bg-black/40 border border-white/15 text-white flex items-center gap-1 text-[11px] font-black active:scale-90">
+        <i class="fa-solid fa-arrow-left"></i> Juegos
+      </button>
+      <div class="text-center leading-tight min-w-0">
+        <div id="casino-game-cat" class="text-[9px] font-black uppercase tracking-widest text-amber-300">CASINO VIP</div>
+        <h3 id="casino-game-title" class="text-sm font-black text-white truncate">Spaceman</h3>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="cerrarJuegoCasino();mostrarModalBEP20()" class="bg-black/45 border border-amber-400/50 rounded-full px-2 py-1 flex items-center gap-1 text-[11px] font-black tabular-nums">
+          <span>💎</span>
+          <span id="casino-balance-val">0</span>
+        </button>
+        <button type="button" onclick="cerrarJuegoCasino()" class="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-zinc-200 flex items-center justify-center text-xs active:scale-90"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <!-- PREMIOS ACUMULADOS -->
+    <div id="casino-chips-banner" class="hidden px-3 py-1.5 bg-emerald-500/15 border-b border-emerald-400/35 flex items-center justify-between gap-2 text-[11px]">
+      <span class="font-bold text-emerald-200 truncate">🏆 Premios ganados: <b id="casino-chips-val">0</b> 💎</span>
+      <button type="button" onclick="solicitarAcreditacionPremioRace()" class="bg-emerald-400 text-zinc-950 font-black px-2.5 py-1 rounded-full text-[10px] shrink-0 active:scale-95">Pasar a Billetera</button>
+    </div>
+
+    <!-- ARENA DE JUEGO DINÁMICA -->
+    <div class="p-3.5 space-y-3">
+      <div id="casino-stage-box" class="rounded-2xl bg-[#070d1c] border border-white/10 p-3 min-h-[210px] flex flex-col justify-between"></div>
+
+      <!-- RESULTADO DE RONDA -->
+      <div id="casino-result-bar" class="hidden rounded-xl px-3 py-2 text-center text-xs font-black"></div>
+
+      <!-- SELECTOR DE APUESTA (15->25, 50->80, 150->180, 500->900) -->
+      <div class="space-y-2 pt-0.5">
+        <div class="grid grid-cols-4 gap-1.5 text-[10px] font-black">
+          <button type="button" onclick="setCasinoStake(15)" id="casino-chip-15" class="py-1.5 px-1 rounded-lg bg-[#111c38] border border-indigo-400/40 text-zinc-100 leading-tight"><span class="block">💎 15</span><span class="block text-[9px] font-bold opacity-85">Gana 25</span></button>
+          <button type="button" onclick="setCasinoStake(50)" id="casino-chip-50" class="py-1.5 px-1 rounded-lg bg-[#111c38] border border-indigo-400/40 text-zinc-100 leading-tight"><span class="block">💎 50</span><span class="block text-[9px] font-bold opacity-85">Gana 80</span></button>
+          <button type="button" onclick="setCasinoStake(150)" id="casino-chip-150" class="py-1.5 px-1 rounded-lg bg-[#111c38] border border-indigo-400/40 text-zinc-100 leading-tight"><span class="block">💎 150</span><span class="block text-[9px] font-bold opacity-85">Gana 180</span></button>
+          <button type="button" onclick="setCasinoStake(500)" id="casino-chip-500" class="py-1.5 px-1 rounded-lg bg-[#111c38] border border-indigo-400/40 text-zinc-100 leading-tight"><span class="block">💎 500</span><span class="block text-[9px] font-bold opacity-85">Gana 900</span></button>
+        </div>
+        <button type="button" onclick="ejecutarAccionJuegoCasino()" id="casino-play-btn" class="w-full h-11 rounded-2xl bg-gradient-to-r from-emerald-400 to-green-500 text-zinc-950 font-black text-sm shadow-lg active:scale-95 flex items-center justify-center gap-2">
+          <span>🎮 Apostar 💎 15 · Gana 💎 25</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js?v=17"></script>
 </body>
 </html>

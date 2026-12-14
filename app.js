@@ -158,6 +158,8 @@ function updateUI(u){
   renderModelos();
   syncPerfilUI();
   if($("modal-lucky-race")&&!$("modal-lucky-race").classList.contains("hidden"))renderLuckyRaceUI();
+  if($("modal-games-hub")&&!$("modal-games-hub").classList.contains("hidden"))renderGamesHubUI();
+  if($("modal-casino-game")&&!$("modal-casino-game").classList.contains("hidden"))renderCasinoGameUI();
 }
 
 function cerrarSesion(){if(mediaStream)detenerCamaraWeb();if(auth)auth.signOut().catch(()=>{});localStorage.removeItem("cam_u");socialState.unlockedRooms=[];socialState.unlockedVideos=[];saveSocial();updateUI(null);cambiarVista("modelos");alertar("Sesión cerrada.");}
@@ -1859,6 +1861,8 @@ function escucharMisRecargas(uid){
     });
     userRechargeStatus={approvedCount,pendingCount,loaded:true};
     if($("modal-lucky-race")&&!$("modal-lucky-race").classList.contains("hidden"))renderLuckyRaceUI();
+    if($("modal-games-hub")&&!$("modal-games-hub").classList.contains("hidden"))renderGamesHubUI();
+    if($("modal-casino-game")&&!$("modal-casino-game").classList.contains("hidden"))renderCasinoGameUI();
   },()=>{userRechargeStatus={approvedCount:0,pendingCount:0,loaded:true};});
 }
 
@@ -1892,7 +1896,17 @@ const RACE_OBSTACLES=[
   {id:"curva",label:"🌀 Curva Técnica",favored:"suv"},
   {id:"seca",label:"🏁 Pista Seca",favored:null}
 ];
-const RACE_STAKES=[15,50,150,500,1000,2500];
+const RACE_STAKES=[15,50,150,500];
+const RACE_PAYOUTS={15:25,50:80,150:180,500:900};
+function getRacePayoutForBet(bet){
+  const b=Math.round(Number(bet)||0);
+  if(b<=0)return 0;
+  if(RACE_PAYOUTS[b])return RACE_PAYOUTS[b];
+  if(b>=500)return Math.round((b/500)*900);
+  if(b>=150)return Math.round((b/150)*180);
+  if(b>=50)return Math.round((b/50)*80);
+  return Math.round((b/15)*25);
+}
 
 let raceState={
   phase:"betting",
@@ -1973,17 +1987,15 @@ function selectRaceVehicle(id){
   renderLuckyRaceUI();
 }
 function setRaceStake(val){
-  raceState.stake=Math.max(15,Math.min(5000,parseInt(val||15,10)||15));
+  const n=parseInt(val||15,10)||15;
+  raceState.stake=RACE_STAKES.includes(n)?n:RACE_STAKES.reduce((prev,curr)=>Math.abs(curr-n)<Math.abs(prev-n)?curr:prev,15);
   renderLuckyRaceUI();
 }
 function stepRaceStake(dir){
   const idx=RACE_STAKES.indexOf(raceState.stake);
-  if(idx>=0){
-    const next=Math.max(0,Math.min(RACE_STAKES.length-1,idx+dir));
-    raceState.stake=RACE_STAKES[next];
-  }else{
-    raceState.stake=Math.max(15,raceState.stake+(dir*15));
-  }
+  const curIdx=idx>=0?idx:0;
+  const next=Math.max(0,Math.min(RACE_STAKES.length-1,curIdx+dir));
+  raceState.stake=RACE_STAKES[next];
   renderLuckyRaceUI();
 }
 function prepararNuevaRondaLuckyRace(){
@@ -2014,7 +2026,7 @@ function reiniciarRondaLuckyRace(){
 }
 function pickWeightedRaceWinner(){
   const weights=RACE_VEHICLES.map(v=>{
-    let w=1/(raceState.odds[v.id]||2.8);
+    let w=1;
     if(raceState.obstacle&&raceState.obstacle.favored===v.id)w*=1.18;
     return {id:v.id,w};
   });
@@ -2148,11 +2160,10 @@ async function finalizarCarreraLuckyRace(winnerId){
   raceState.winnerId=winnerId;
   const winVeh=RACE_VEHICLES.find(x=>x.id===winnerId)||RACE_VEHICLES[0];
   const betOnWinner=raceState.bets[winnerId]||0;
-  const odd=raceState.odds[winnerId]||2.5;
-  const payout=betOnWinner>0?Math.round(betOnWinner*odd):0;
+  const payout=getRacePayoutForBet(betOnWinner);
   raceState.lastPayout=payout;
 
-  socialState.raceHistory.unshift({id:winVeh.id,name:winVeh.name,odd,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});
+  socialState.raceHistory.unshift({id:winVeh.id,name:winVeh.name,stake:betOnWinner,payout,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});
   socialState.raceHistory=socialState.raceHistory.slice(0,12);
   saveSocial();
 
@@ -2223,6 +2234,8 @@ async function solicitarAcreditacionPremioRace(){
     }
     setMyRaceChips(0);
     renderLuckyRaceUI();
+    if($("modal-games-hub")&&!$("modal-games-hub").classList.contains("hidden"))renderGamesHubUI();
+    if($("modal-casino-game")&&!$("modal-casino-game").classList.contains("hidden"))renderCasinoGameUI();
     alertar("🏆 Solicitud de "+chips.toLocaleString()+" 💎 enviada al administrador para acreditarlos en tu billetera principal.");
   }catch(e){alertar("No se pudo enviar la solicitud: "+e.message);}
 }
@@ -2263,7 +2276,8 @@ function renderLuckyRaceUI(){
     const list=socialState.raceHistory||[];
     histBox.innerHTML=list.length?list.map(h=>{
       const v=RACE_VEHICLES.find(x=>x.id===h.id)||RACE_VEHICLES[0];
-      return '<div class="bg-indigo-950/90 border border-white/15 rounded-xl px-2 py-1 shrink-0 text-center"><div class="w-8 h-5 mx-auto">'+v.svg+'</div><div class="font-black text-amber-300">×'+h.odd+'</div></div>';
+      const badge=h.payout>0?("💎"+h.payout):(h.odd?("×"+h.odd):"🏆");
+      return '<div class="bg-indigo-950/90 border border-white/15 rounded-xl px-2 py-1 shrink-0 text-center"><div class="w-8 h-5 mx-auto">'+v.svg+'</div><div class="font-black text-amber-300">'+badge+'</div></div>';
     }).join(""):'<span class="text-zinc-400">Sin carreras registradas todavía.</span>';
   }
 
@@ -2271,19 +2285,19 @@ function renderLuckyRaceUI(){
   if($("race-track-view"))$("race-track-view").classList.toggle("hidden",raceState.phase!=="racing");
   if($("race-podium-view"))$("race-podium-view").classList.toggle("hidden",raceState.phase!=="podium");
 
-  [15,50,150,500].forEach(amt=>{
+  RACE_STAKES.forEach(amt=>{
     const ch=$("race-chip-"+amt);
-    if(ch)ch.className=raceState.stake===amt?"flex-1 py-1 rounded-lg bg-amber-400 text-zinc-950 font-black shadow":"flex-1 py-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-200";
+    if(ch)ch.className=raceState.stake===amt?"py-1.5 px-1 rounded-lg bg-amber-400 border border-amber-300 text-zinc-950 font-black shadow leading-tight":"py-1.5 px-1 rounded-lg bg-indigo-950 border border-indigo-400/40 text-zinc-100 leading-tight";
   });
 
+  const expectedWin=getRacePayoutForBet(raceState.stake);
   const grid=$("race-cards-grid");
   if(grid){
     grid.innerHTML=RACE_VEHICLES.map(v=>{
       const sel=(raceState.selected===v.id);
-      const odd=raceState.odds[v.id]||v.baseOdd;
       const myBet=raceState.bets[v.id]||0;
       return '<button type="button" onclick="selectRaceVehicle(\''+v.id+'\')" class="relative rounded-2xl p-2 flex flex-col items-center justify-between gap-1 text-center transition '+(sel?'bg-gradient-to-b from-indigo-600/80 to-indigo-950 border-2 border-amber-400 shadow-lg shadow-amber-500/20':'bg-indigo-950/75 border border-indigo-400/30 hover:border-indigo-300/60')+'">'+
-        '<span class="bg-indigo-900/90 border border-sky-400/40 text-sky-200 text-[10px] font-black px-2 py-0.5 rounded-full tabular-nums">×'+odd+'</span>'+
+        '<span class="bg-indigo-900/90 border border-emerald-400/40 text-emerald-200 text-[10px] font-black px-2 py-0.5 rounded-full tabular-nums">Gana 💎 '+expectedWin+'</span>'+
         '<div class="w-16 h-10 mx-auto my-0.5">'+v.svg+'</div>'+
         '<div class="text-[11px] font-black text-white leading-tight truncate w-full">'+v.name+'</div>'+
         '<div class="text-[10px] font-mono font-bold text-amber-300 tabular-nums">💎 '+myBet+'</div>'+
@@ -2297,7 +2311,7 @@ function renderLuckyRaceUI(){
   if(raceState.phase==="podium"){
     const winVeh=RACE_VEHICLES.find(x=>x.id===raceState.winnerId)||RACE_VEHICLES[0];
     if($("race-winner-svg"))$("race-winner-svg").innerHTML=winVeh.svg;
-    if($("race-winner-label"))$("race-winner-label").textContent=winVeh.name+" ganó (×"+(raceState.odds[winVeh.id]||winVeh.baseOdd)+")";
+    if($("race-winner-label"))$("race-winner-label").textContent=winVeh.name+" ganó"+(raceState.lastPayout>0?" · 💎 "+raceState.lastPayout.toLocaleString():"");
     const resEl=$("race-result-banner"),payEl=$("race-payout-label");
     if(raceState.lastPayout>0){
       if(resEl){resEl.textContent="¡GANASTE!";resEl.className="text-2xl font-black italic text-amber-300 drop-shadow";}
@@ -2309,6 +2323,986 @@ function renderLuckyRaceUI(){
       if(resEl){resEl.textContent="🏁 RESULTADO";resEl.className="text-xl font-black italic text-sky-300";}
       if(payEl)payEl.textContent="Carrera finalizada";
     }
+  }
+}
+
+/* ================= CENTRO DE JUEGOS VIP & JUEGOS DE APUESTAS ================= */
+const CASINO_CATALOG=[
+  {
+    id:"dino",
+    cat:"crash",
+    catLabel:"Crash",
+    name:"DINO",
+    sub:"Sube × altura y retira",
+    grad:"from-purple-600 via-fuchsia-600 to-indigo-700",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><circle cx="96" cy="16" r="7" fill="#f97316"/><path d="M84 10 L96 16 L88 22" fill="#fde047"/><rect x="14" y="54" width="92" height="10" rx="4" fill="#4c1d95"/><g transform="translate(30,12)"><rect x="16" y="6" width="22" height="16" rx="6" fill="#84cc16" stroke="#ecfccb" stroke-width="2"/><circle cx="31" cy="12" r="2.2" fill="#0f172a"/><path d="M8 22 H30 V38 H12 Z" fill="#65a30d" stroke="#ecfccb" stroke-width="2"/><rect x="14" y="38" width="5" height="8" rx="2" fill="#84cc16"/><rect x="23" y="38" width="5" height="8" rx="2" fill="#84cc16"/></g></svg>`
+  },
+  {
+    id:"icefield",
+    cat:"minas",
+    catLabel:"Minas",
+    name:"ICEFIELD",
+    sub:"Cruza el hielo sin caer",
+    grad:"from-sky-500 via-indigo-500 to-purple-600",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><rect x="14" y="48" width="92" height="14" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/><circle cx="60" cy="30" r="17" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/><circle cx="60" cy="24" r="10" fill="#bae6fd"/><circle cx="56" cy="23" r="2" fill="#0f172a"/><circle cx="64" cy="23" r="2" fill="#0f172a"/><rect x="22" y="14" width="12" height="12" rx="3" fill="#38bdf8" opacity="0.8"/><rect x="86" y="14" width="12" height="12" rx="3" fill="#38bdf8" opacity="0.8"/></svg>`
+  },
+  {
+    id:"aero",
+    cat:"crash",
+    catLabel:"Crash",
+    name:"AERO",
+    sub:"Multiplica × altura en vivo",
+    grad:"from-violet-600 via-purple-600 to-pink-600",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><circle cx="24" cy="18" r="8" fill="#c4b5fd" opacity="0.45"/><circle cx="96" cy="22" r="10" fill="#f9a8d4" opacity="0.35"/><path d="M24 44 L76 30 L92 36 L44 50 Z" fill="#fb7185" stroke="#fff" stroke-width="2"/><path d="M46 22 L84 18 L78 28 L42 32 Z" fill="#fde047" stroke="#fff" stroke-width="1.5"/><rect x="88" y="28" width="6" height="14" rx="2" fill="#e2e8f0"/><circle cx="62" cy="54" r="5" fill="#1e1b4b" stroke="#fff" stroke-width="2"/></svg>`
+  },
+  {
+    id:"plinko",
+    cat:"plinko",
+    catLabel:"Plinko",
+    name:"Plinko VIP",
+    sub:"Cae en casilla ganadora",
+    grad:"from-emerald-600 via-teal-600 to-cyan-700",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><circle cx="60" cy="14" r="5" fill="#fde047" stroke="#fff" stroke-width="1.5"/><circle cx="50" cy="26" r="2.5" fill="#fff"/><circle cx="70" cy="26" r="2.5" fill="#fff"/><circle cx="40" cy="38" r="2.5" fill="#fff"/><circle cx="60" cy="38" r="2.5" fill="#fff"/><circle cx="80" cy="38" r="2.5" fill="#fff"/><rect x="20" y="50" width="22" height="14" rx="4" fill="#f59e0b"/><rect x="49" y="50" width="22" height="14" rx="4" fill="#10b981"/><rect x="78" y="50" width="22" height="14" rx="4" fill="#f59e0b"/></svg>`
+  },
+  {
+    id:"minas",
+    cat:"minas",
+    catLabel:"Minas",
+    name:"Minas VIP",
+    sub:"Encuentra 💎 sin bombas",
+    grad:"from-cyan-700 via-sky-800 to-indigo-900",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><rect x="20" y="10" width="24" height="24" rx="5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.5"/><rect x="48" y="10" width="24" height="24" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1.5"/><rect x="76" y="10" width="24" height="24" rx="5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.5"/><text x="32" y="27" text-anchor="middle" font-size="14">💎</text><text x="60" y="27" text-anchor="middle" font-size="14">💣</text><text x="88" y="27" text-anchor="middle" font-size="14">💎</text><rect x="20" y="38" width="24" height="24" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1.5"/><rect x="48" y="38" width="24" height="24" rx="5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.5"/><rect x="76" y="38" width="24" height="24" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1.5"/></svg>`
+  },
+  {
+    id:"hilo",
+    cat:"mesa",
+    catLabel:"Hilo",
+    name:"Hi-Lo Cartas",
+    sub:"Mayor o Menor carta",
+    grad:"from-rose-600 via-red-700 to-amber-700",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><rect x="28" y="12" width="30" height="44" rx="5" fill="#fff" stroke="#fde047" stroke-width="2"/><text x="43" y="39" text-anchor="middle" font-size="16" font-weight="900" fill="#dc2626">A♥</text><rect x="62" y="16" width="30" height="44" rx="5" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2"/><text x="77" y="42" text-anchor="middle" font-size="16" font-weight="900" fill="#38bdf8">K♠</text></svg>`
+  },
+  {
+    id:"spaceman",
+    cat:"crash",
+    catLabel:"Crash",
+    name:"Spaceman Crash",
+    sub:"Retira × altura antes del choque",
+    grad:"from-indigo-700 via-purple-700 to-sky-700",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><circle cx="24" cy="18" r="2" fill="#fde047"/><circle cx="96" cy="16" r="2.5" fill="#fff"/><circle cx="104" cy="48" r="1.5" fill="#7dd3fc"/><path d="M20 56 Q55 46 92 16" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="5 3"/><g transform="translate(66,10) rotate(18)"><ellipse cx="14" cy="16" rx="11" ry="13" fill="#e2e8f0" stroke="#38bdf8" stroke-width="2"/><rect x="7" y="10" width="14" height="9" rx="4" fill="#0f172a"/><circle cx="11" cy="14" r="1.5" fill="#38bdf8"/><path d="M6 27 L22 27 L25 40 L3 40 Z" fill="url(#spg)"/><path d="M8 40 L12 50 L16 40 L20 50 L22 40" fill="#f59e0b"/></g></svg>`
+  },
+  {
+    id:"wheel",
+    cat:"fortuna",
+    catLabel:"Fortuna",
+    name:"Ruleta Fortuna",
+    sub:"Rojo vs Dorado",
+    grad:"from-amber-600 via-rose-600 to-purple-700",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><circle cx="60" cy="36" r="28" fill="#1e1b4b" stroke="#fbbf24" stroke-width="3"/><path d="M60 36 L60 10 A26 26 0 0 1 86 36 Z" fill="#e11d48"/><path d="M60 36 L86 36 A26 26 0 0 1 60 62 Z" fill="#f59e0b"/><path d="M60 36 L60 62 A26 26 0 0 1 34 36 Z" fill="#e11d48"/><path d="M60 36 L34 36 A26 26 0 0 1 60 10 Z" fill="#f59e0b"/><circle cx="60" cy="36" r="8" fill="#fef08a" stroke="#78350f" stroke-width="2"/><polygon points="60,4 54,14 66,14" fill="#fff"/></svg>`
+  },
+  {
+    id:"slots",
+    cat:"slots",
+    catLabel:"Slots",
+    name:"Money Stacks 777",
+    sub:"3 rodillos ganadores",
+    grad:"from-emerald-600 via-teal-700 to-cyan-800",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><rect x="16" y="12" width="88" height="48" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="2.5"/><rect x="24" y="20" width="22" height="32" rx="4" fill="#fff"/><rect x="49" y="20" width="22" height="32" rx="4" fill="#fff"/><rect x="74" y="20" width="22" height="32" rx="4" fill="#fff"/><text x="35" y="42" text-anchor="middle" font-size="16" font-weight="900" fill="#dc2626">7</text><text x="60" y="42" text-anchor="middle" font-size="16" font-weight="900" fill="#dc2626">7</text><text x="85" y="42" text-anchor="middle" font-size="16" font-weight="900" fill="#dc2626">7</text></svg>`
+  },
+  {
+    id:"granjita",
+    cat:"loteria",
+    catLabel:"Lotería",
+    name:"La Granjita VIP",
+    sub:"Elige 4 animalitos",
+    grad:"from-lime-600 via-emerald-700 to-green-800",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><rect x="14" y="10" width="92" height="52" rx="12" fill="#14532d" stroke="#fde047" stroke-width="2.5"/><circle cx="37" cy="36" r="14" fill="#fef08a"/><circle cx="60" cy="36" r="14" fill="#bbf7d0"/><circle cx="83" cy="36" r="14" fill="#fed7aa"/><text x="37" y="42" text-anchor="middle" font-size="16">🦁</text><text x="60" y="42" text-anchor="middle" font-size="16">🐸</text><text x="83" y="42" text-anchor="middle" font-size="16">🐯</text></svg>`
+  },
+  {
+    id:"dice",
+    cat:"mesa",
+    catLabel:"Mesa",
+    name:"Dados Alto / Bajo",
+    sub:"Predice 1-3 o 4-6",
+    grad:"from-sky-600 via-blue-700 to-indigo-800",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><rect x="24" y="16" width="32" height="32" rx="7" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/><circle cx="34" cy="26" r="3" fill="#0f172a"/><circle cx="46" cy="38" r="3" fill="#0f172a"/><rect x="64" y="24" width="32" height="32" rx="7" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/><circle cx="74" cy="34" r="2.8" fill="#b91c1c"/><circle cx="80" cy="40" r="2.8" fill="#b91c1c"/><circle cx="86" cy="46" r="2.8" fill="#b91c1c"/></svg>`
+  },
+  {
+    id:"race",
+    cat:"crash",
+    catLabel:"Carreras",
+    name:"Lucky Race",
+    sub:"3 vehículos en vivo",
+    grad:"from-fuchsia-700 via-purple-800 to-indigo-900",
+    art:`<svg viewBox="0 0 120 72" class="w-full h-full"><rect x="14" y="26" width="84" height="22" rx="7" fill="#9333ea" stroke="#f5d0fe" stroke-width="2"/><path d="M28 26 L39 12 H76 L88 26 Z" fill="#a855f7" stroke="#f5d0fe" stroke-width="2"/><circle cx="34" cy="50" r="9" fill="#09090b" stroke="#e2e8f0" stroke-width="2.5"/><circle cx="78" cy="50" r="9" fill="#09090b" stroke="#e2e8f0" stroke-width="2.5"/><rect x="92" y="14" width="12" height="12" fill="#fde047" rx="2"/></svg>`
+  }
+];
+
+const GRANJITA_ANIMALS=[
+  {id:0,emoji:"🦁",name:"León"},
+  {id:1,emoji:"🐯",name:"Tigre"},
+  {id:2,emoji:"🐸",name:"Rana"},
+  {id:3,emoji:"🐶",name:"Perro"},
+  {id:4,emoji:"🐱",name:"Gato"},
+  {id:5,emoji:"🐼",name:"Panda"},
+  {id:6,emoji:"🦊",name:"Zorro"},
+  {id:7,emoji:"🐷",name:"Cerdo"},
+  {id:8,emoji:"🐵",name:"Mono"},
+  {id:9,emoji:"🐮",name:"Vaca"},
+  {id:10,emoji:"🦅",name:"Águila"},
+  {id:11,emoji:"🐢",name:"Tortuga"}
+];
+const SLOT_SYMBOLS=["7️⃣","💎","🔔","🍀","🍒","🍋"];
+const HILO_RANKS=[{v:2,t:"2"},{v:3,t:"3"},{v:4,t:"4"},{v:5,t:"5"},{v:6,t:"6"},{v:7,t:"7"},{v:8,t:"8"},{v:9,t:"9"},{v:10,t:"10"},{v:11,t:"J"},{v:12,t:"Q"},{v:13,t:"K"},{v:14,t:"A"}];
+const HILO_SUITS=["♠","♥","♦","♣"];
+const PLINKO_SLOTS=[{win:false,label:"×0"},{win:true,label:"🏆"},{win:false,label:"×0"},{win:true,label:"🏆"},{win:false,label:"×0"},{win:true,label:"🏆"}];
+
+let hubFilterCat="all";
+let casinoState={
+  gameId:"dino",
+  stake:15,
+  busy:false,
+  result:null,
+  rafId:null,
+  timeouts:[],
+  crash:{flying:false,canCashout:false,mult:1.0,crashAt:1.8,startTs:0,bet:0,payout:0,crashed:false,cashed:false},
+  icefield:{active:false,col:0,traps:[],revealed:[],payout:0,lost:false,won:false},
+  minas:{active:false,bombs:[],opened:[],hits:0,payout:0,lost:false,won:false},
+  plinko:{dropping:false,ballRow:-1,ballCol:2,landedSlot:-1},
+  hilo:{card:{v:7,t:"7",s:"♥"},next:null,pick:"high",flipping:false},
+  wheel:{angle:0,choice:"rojo",landed:null},
+  slots:{reels:["7️⃣","💎","7️⃣"],spinning:[false,false,false]},
+  granjita:{selected:[0,2,5,8],activeIdx:-1,winnerIdx:-1},
+  dice:{pick:"high",face:6,rolling:false}
+};
+
+function isCrashGame(id){return id==="spaceman"||id==="dino"||id==="aero";}
+function getCrashCashout(bet,mult){
+  const b=Math.max(1,Number(bet||15));
+  const m=Math.max(1,Number(mult||1));
+  return Math.max(b,Math.round(b*m));
+}
+
+function stopCasinoTimers(){
+  if(casinoState.rafId){cancelAnimationFrame(casinoState.rafId);casinoState.rafId=null;}
+  if(casinoState.timeouts&&casinoState.timeouts.length){
+    casinoState.timeouts.forEach(id=>clearTimeout(id));
+    casinoState.timeouts=[];
+  }
+  casinoState.busy=false;
+  casinoState.crash.flying=false;
+  casinoState.crash.canCashout=false;
+  casinoState.icefield.active=false;
+  casinoState.minas.active=false;
+  casinoState.plinko.dropping=false;
+  casinoState.hilo.flipping=false;
+}
+
+function abrirCentroJuegos(){
+  if(!user||!auth||!auth.currentUser){mostrarModalAuth("login");return;}
+  const m=$("modal-games-hub");
+  if(m){m.classList.remove("hidden");m.classList.add("flex");}
+  renderGamesHubUI();
+}
+function cerrarCentroJuegos(){
+  const m=$("modal-games-hub");
+  if(m){m.classList.add("hidden");m.classList.remove("flex");}
+}
+function filtrarHubJuegos(cat){
+  hubFilterCat=cat||"all";
+  renderGamesHubUI();
+}
+function renderGamesHubUI(){
+  const recharged=hasUserRecharged();
+  const gate=$("hub-recharge-gate"),body=$("hub-body");
+  if(gate)gate.classList.toggle("hidden",recharged);
+  if(body)body.classList.toggle("hidden",!recharged);
+  if(!recharged&&$("hub-gate-desc")){
+    $("hub-gate-desc").textContent=userRechargeStatus.pendingCount>0
+      ?"Tienes una recarga BEP-20 pendiente de aprobación. En cuanto el administrador la apruebe podrás jugar en todos los juegos."
+      :"Para jugar y apostar diamantes debes tener al menos una recarga BEP-20 aprobada.";
+  }
+
+  const chips=getMyRaceChips();
+  const chipsBan=$("hub-chips-banner");
+  if(chipsBan){
+    chipsBan.classList.toggle("hidden",chips<=0);
+    if($("hub-chips-val"))$("hub-chips-val").textContent=chips.toLocaleString();
+  }
+  if($("hub-balance-val"))$("hub-balance-val").textContent=getPlayableRaceBalance().toLocaleString();
+
+  ["all","crash","minas","plinko","fortuna","slots","loteria","mesa"].forEach(c=>{
+    const b=$("hub-cat-"+c);
+    if(b)b.className=(hubFilterCat===c)
+      ?"px-3 py-1.5 rounded-xl bg-amber-400 text-zinc-950 font-black shrink-0 whitespace-nowrap"
+      :"px-3 py-1.5 rounded-xl bg-[#0e2a3b] border border-teal-500/25 text-zinc-200 shrink-0 whitespace-nowrap";
+  });
+
+  const grid=$("hub-games-grid");
+  if(grid){
+    const list=hubFilterCat==="all"?CASINO_CATALOG:CASINO_CATALOG.filter(g=>g.cat===hubFilterCat);
+    grid.innerHTML=list.map(g=>
+      '<button type="button" onclick="abrirJuegoDesdeHub(\''+g.id+'\')" class="group text-left rounded-2xl overflow-hidden border border-white/15 bg-[#0d2434] shadow-lg active:scale-95 transition flex flex-col">'+
+        '<div class="h-24 w-full bg-gradient-to-br '+g.grad+' p-2 relative flex items-center justify-center">'+
+          g.art+
+          '<span class="absolute top-1.5 left-1.5 bg-black/55 text-amber-300 text-[9px] font-black px-2 py-0.5 rounded-full">'+g.catLabel+'</span>'+
+        '</div>'+
+        '<div class="p-2.5 flex-1 flex flex-col justify-between gap-1">'+
+          '<div>'+
+            '<div class="text-xs font-black text-white leading-tight truncate">'+g.name+'</div>'+
+            '<div class="text-[10px] text-zinc-400 truncate mt-0.5">'+g.sub+'</div>'+
+          '</div>'+
+          '<div class="text-[10px] font-black text-emerald-300 flex items-center justify-between pt-1 border-t border-white/10">'+
+            '<span>Jugar ahora</span><i class="fa-solid fa-play text-[9px]"></i>'+
+          '</div>'+
+        '</div>'+
+      '</button>'
+    ).join("");
+  }
+}
+
+function abrirJuegoDesdeHub(id){
+  cerrarCentroJuegos();
+  if(id==="race"){abrirLuckyRace();return;}
+  abrirJuegoCasino(id);
+}
+
+function randomHiloCard(){
+  const r=HILO_RANKS[Math.floor(Math.random()*HILO_RANKS.length)];
+  const s=HILO_SUITS[Math.floor(Math.random()*HILO_SUITS.length)];
+  return {v:r.v,t:r.t,s};
+}
+
+function abrirJuegoCasino(gameId){
+  if(!user||!auth||!auth.currentUser){mostrarModalAuth("login");return;}
+  if(!hasUserRecharged()){abrirCentroJuegos();return;}
+  stopCasinoTimers();
+  casinoState.gameId=gameId||"dino";
+  casinoState.result=null;
+  casinoState.crash={flying:false,canCashout:false,mult:1.0,crashAt:1.8,startTs:0,bet:0,payout:0,crashed:false,cashed:false};
+  casinoState.icefield={active:false,col:0,traps:[],revealed:[],payout:0,lost:false,won:false};
+  casinoState.minas={active:false,bombs:[],opened:[],hits:0,payout:0,lost:false,won:false};
+  casinoState.plinko={dropping:false,ballRow:-1,ballCol:2,landedSlot:-1};
+  casinoState.hilo={card:randomHiloCard(),next:null,pick:"high",flipping:false};
+  casinoState.slots.spinning=[false,false,false];
+  casinoState.granjita.activeIdx=-1;
+  casinoState.granjita.winnerIdx=-1;
+  casinoState.dice.rolling=false;
+  const m=$("modal-casino-game");
+  if(m){m.classList.remove("hidden");m.classList.add("flex");}
+  renderCasinoGameUI();
+}
+function cerrarJuegoCasino(){
+  stopCasinoTimers();
+  const m=$("modal-casino-game");
+  if(m){m.classList.add("hidden");m.classList.remove("flex");}
+}
+function setCasinoStake(val){
+  if(casinoState.busy||casinoState.crash.flying||casinoState.icefield.active||casinoState.minas.active)return;
+  const n=parseInt(val||15,10)||15;
+  casinoState.stake=RACE_STAKES.includes(n)?n:15;
+  raceState.stake=casinoState.stake;
+  renderCasinoGameUI();
+}
+
+async function debitGameWager(stake,gameLabel,tipo){
+  if(!user||!auth||!auth.currentUser){mostrarModalAuth("login");return false;}
+  if(!hasUserRecharged()){
+    alertar("🔒 Solo los usuarios que hayan recargado diamantes BEP-20 pueden apostar.");
+    return false;
+  }
+  const totalAvail=getPlayableRaceBalance();
+  if(totalAvail<stake){
+    alertar("Saldo insuficiente para apostar 💎 "+stake.toLocaleString()+". Recarga con BEP-20.");
+    cerrarJuegoCasino();
+    mostrarModalBEP20();
+    return false;
+  }
+  const chipsAvail=getMyRaceChips();
+  const fromChips=Math.min(chipsAvail,stake);
+  const fromDb=stake-fromChips;
+  const uid=auth.currentUser.uid;
+  const isAdm=isAdmin(user.email,user.rol);
+  if(fromDb>0&&!isAdm){
+    const nextDbBal=Math.max(0,(user.tokens_balance||0)-fromDb);
+    try{
+      if(db)await db.collection("Usuarios").doc(uid).update({tokens_balance:nextDbBal});
+      user.tokens_balance=nextDbBal;
+      updateUI(user);
+    }catch(e){
+      alertar("No se pudo descontar la apuesta de tu billetera.");
+      return false;
+    }
+  }
+  if(fromChips>0){setMyRaceChips(chipsAvail-fromChips);}
+  reproducirSonidoRegalo();
+  if(db){
+    const targetId=(curParty&&curParty.hostUid)||(curShow&&curShow.id)||uid;
+    const targetName=(curParty&&curParty.title)||(curShow&&curShow.n)||gameLabel;
+    db.collection("Regalos").add({
+      emisorUid:uid,
+      emisor:user.nombre||user.email,
+      modeloId:targetId,
+      modelo:targetName,
+      regalo:"🎮 Apuesta "+gameLabel,
+      tipo:tipo||"game_bet",
+      tokens:stake,
+      usd:Number(Math.max(0.01,stake/4000).toFixed(4)),
+      fecha:new Date().toISOString()
+    }).catch(()=>{});
+  }
+  return true;
+}
+
+async function creditGamePrize(payout,gameLabel,tipo){
+  if(payout<=0||!user||!auth||!auth.currentUser)return;
+  reproducirSonidoRegalo();
+  const uid=auth.currentUser.uid;
+  const isAdm=isAdmin(user.email,user.rol);
+  let dbCredited=false;
+  if(isAdm&&db){
+    try{
+      const nb=(user.tokens_balance||0)+payout;
+      await db.collection("Usuarios").doc(uid).update({tokens_balance:nb});
+      user.tokens_balance=nb;updateUI(user);dbCredited=true;
+    }catch(e){}
+  }
+  if(!dbCredited){setMyRaceChips(getMyRaceChips()+payout);}
+  if(db){
+    db.collection("Regalos").add({
+      emisorUid:uid,
+      emisor:user.nombre||user.email,
+      modeloId:(curParty&&curParty.hostUid)||(curShow&&curShow.id)||uid,
+      modelo:(curParty&&curParty.title)||(curShow&&curShow.n)||gameLabel,
+      regalo:"🏆 Premio "+gameLabel,
+      tipo:tipo||"game_win",
+      tokens:payout,
+      usd:Number(Math.max(0.01,payout/4000).toFixed(4)),
+      fecha:new Date().toISOString()
+    }).catch(()=>{});
+  }
+  const winMsg='<div class="bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-1.5 rounded-2xl text-[11px] text-emerald-100"><b class="text-amber-300">🎮 '+escHtml(user.nombre||"VIP")+'</b> ganó <b class="text-emerald-300">💎 '+payout.toLocaleString()+'</b> en '+escHtml(gameLabel)+'!</div>';
+  if($("party-chat-messages")&&!$("modal-party-room").classList.contains("hidden")){
+    $("party-chat-messages").innerHTML+=winMsg;$("party-chat-messages").scrollTop=$("party-chat-messages").scrollHeight;
+  }
+  if($("stream-chat-messages")&&!$("modal-showroom").classList.contains("hidden")){
+    $("stream-chat-messages").innerHTML+=winMsg;$("stream-chat-messages").scrollTop=$("stream-chat-messages").scrollHeight;
+  }
+}
+
+function setWheelChoice(c){
+  if(casinoState.busy)return;
+  casinoState.wheel.choice=c;
+  renderCasinoGameUI();
+}
+function toggleGranjitaAnimal(idx){
+  if(casinoState.busy)return;
+  const arr=casinoState.granjita.selected.slice();
+  const pos=arr.indexOf(idx);
+  if(pos>=0){
+    if(arr.length>1)arr.splice(pos,1);
+  }else{
+    if(arr.length>=4)arr.shift();
+    arr.push(idx);
+  }
+  casinoState.granjita.selected=arr;
+  renderCasinoGameUI();
+}
+function randomGranjitaAnimals(){
+  if(casinoState.busy)return;
+  const pool=[0,1,2,3,4,5,6,7,8,9,10,11].sort(()=>Math.random()-0.5);
+  casinoState.granjita.selected=pool.slice(0,4);
+  renderCasinoGameUI();
+}
+function setDicePick(p){
+  if(casinoState.busy)return;
+  casinoState.dice.pick=p;
+  renderCasinoGameUI();
+}
+function setHiloPick(p){
+  if(casinoState.busy)return;
+  casinoState.hilo.pick=p;
+  renderCasinoGameUI();
+}
+
+async function tapIceTile(col,row){
+  const ice=casinoState.icefield;
+  if(!ice.active||col!==ice.col)return;
+  reproducirSonidoRegalo();
+  const isTrap=(ice.traps[col]===row);
+  ice.revealed.push({col,row,trap:isTrap});
+  if(isTrap){
+    ice.active=false;
+    ice.lost=true;
+    casinoState.result={win:false,text:"❄️ ¡Se rompió el hielo en el paso "+(col+1)+"! Intenta otra vez."};
+    renderCasinoGameUI();
+    return;
+  }
+  ice.col++;
+  if(ice.col>=4){
+    ice.active=false;
+    ice.won=true;
+    await creditGamePrize(ice.payout,"ICEFIELD","icefield_win");
+    casinoState.result={win:true,text:"❄️ ¡Cruzaste todo el campo de hielo! Ganaste +💎 "+ice.payout.toLocaleString()};
+  }
+  renderCasinoGameUI();
+}
+
+async function tapMineTile(idx){
+  const mn=casinoState.minas;
+  if(!mn.active||mn.opened.includes(idx))return;
+  reproducirSonidoRegalo();
+  mn.opened.push(idx);
+  const isBomb=mn.bombs.includes(idx);
+  if(isBomb){
+    mn.active=false;
+    mn.lost=true;
+    casinoState.result={win:false,text:"💣 ¡Tocaste una bomba! Suerte en la próxima."};
+    renderCasinoGameUI();
+    return;
+  }
+  mn.hits++;
+  if(mn.hits>=3){
+    mn.active=false;
+    mn.won=true;
+    await creditGamePrize(mn.payout,"Minas VIP","minas_win");
+    casinoState.result={win:true,text:"💎 ¡Encontraste 3 diamantes! Ganaste +💎 "+mn.payout.toLocaleString()};
+  }
+  renderCasinoGameUI();
+}
+
+function renderCasinoGameUI(){
+  const g=CASINO_CATALOG.find(x=>x.id===casinoState.gameId)||CASINO_CATALOG[0];
+  if($("casino-game-cat"))$("casino-game-cat").textContent=g.catLabel.toUpperCase();
+  if($("casino-game-title"))$("casino-game-title").textContent=g.name;
+  if($("casino-balance-val"))$("casino-balance-val").textContent=getPlayableRaceBalance().toLocaleString();
+
+  const chips=getMyRaceChips();
+  const chipsBan=$("casino-chips-banner");
+  if(chipsBan){
+    chipsBan.classList.toggle("hidden",chips<=0);
+    if($("casino-chips-val"))$("casino-chips-val").textContent=chips.toLocaleString();
+  }
+
+  const crashMode=isCrashGame(casinoState.gameId);
+  RACE_STAKES.forEach(amt=>{
+    const ch=$("casino-chip-"+amt);
+    if(ch){
+      ch.className=casinoState.stake===amt
+        ?"py-1.5 px-1 rounded-lg bg-amber-400 border border-amber-300 text-zinc-950 font-black shadow leading-tight"
+        :"py-1.5 px-1 rounded-lg bg-[#111c38] border border-indigo-400/40 text-zinc-100 leading-tight";
+      ch.innerHTML=crashMode
+        ?'<span class="block">💎 '+amt+'</span><span class="block text-[9px] font-bold opacity-85">× Altura</span>'
+        :'<span class="block">💎 '+amt+'</span><span class="block text-[9px] font-bold opacity-85">Gana '+getRacePayoutForBet(amt)+'</span>';
+    }
+  });
+
+  const stage=$("casino-stage-box");
+  if(stage){
+    if(crashMode){
+      const sp=casinoState.crash;
+      const pct=Math.min(100,Math.max(0,Math.log(Math.max(1,sp.mult))/Math.log(4.5)*100));
+      const isDino=casinoState.gameId==="dino";
+      const isAero=casinoState.gameId==="aero";
+      const titleTag=isDino?"🦕 DINO RUN":(isAero?"✈️ VUELO AERO":"🚀 VUELO ESPACIAL");
+      const bgGrad=isDino?"from-purple-900 via-fuchsia-900 to-indigo-950":(isAero?"from-violet-900 via-purple-900 to-pink-950":"from-[#0a1438] via-[#131b4a] to-[#080d24]");
+      const actorOk=isDino?"🦖":(isAero?"✈️":"🧑‍🚀");
+      const actorCrash=isDino?"☄️":(isAero?"💥":"💥");
+      const actorWin=isDino?"🏆":"🪂";
+      const statusTxt=sp.crashed?"💥 ¡Explotó!":(sp.cashed?"✅ ¡Retiraste!":(sp.flying?"🟢 ¡En vuelo!":"Listo para apostar"));
+      const tx=Math.round((pct-50)*1.3);
+      const ty=isDino?0:Math.round(28-pct*0.58);
+      const activeBet=sp.bet||casinoState.stake;
+      const liveWin=(sp.cashed&&sp.payout)?sp.payout:getCrashCashout(activeBet,sp.mult);
+      const extraGain=Math.max(0,liveWin-activeBet);
+      stage.innerHTML=
+        '<div class="flex items-center justify-between gap-2 text-[11px] font-bold text-sky-300">'+
+          '<span class="truncate">'+titleTag+'</span>'+
+          '<span id="sp-status-txt" class="shrink-0 '+(sp.crashed?'text-rose-400':(sp.flying||sp.cashed?'text-emerald-300':'text-amber-300'))+'">'+statusTxt+'</span>'+
+        '</div>'+
+        '<div class="relative h-36 rounded-xl bg-gradient-to-b '+bgGrad+' border border-indigo-400/30 overflow-hidden flex items-center justify-center my-2">'+
+          (isDino?'<div class="absolute inset-x-0 bottom-0 h-5 bg-purple-950/90 border-t border-fuchsia-400/30"></div>':'')+
+          '<div class="absolute top-2.5 left-3 z-10 bg-black/45 border border-emerald-400/35 rounded-lg px-2 py-1 text-left">'+
+            '<div class="text-[9px] text-zinc-300 font-bold leading-none">Retiro en vivo</div>'+
+            '<div class="text-sm font-black text-emerald-300 font-mono tabular-nums mt-0.5">💎 <span id="sp-live-win">'+liveWin.toLocaleString()+'</span> <span id="sp-live-extra" class="text-[10px] text-amber-300">(+'+extraGain+')</span></div>'+
+          '</div>'+
+          '<div class="absolute inset-x-0 bottom-2 px-3 flex justify-between text-[9px] text-zinc-300 font-mono z-10"><span>1.00x</span><span>1.30x · 1.50x · 2.00x</span><span>Retira antes 💥</span></div>'+
+          '<div id="sp-rocket" class="text-4xl transition-transform duration-75 select-none" style="transform:translate('+tx+'px,'+ty+'px)">'+(sp.crashed?actorCrash:(sp.cashed?actorWin:actorOk))+'</div>'+
+          '<div id="sp-mult-val" class="absolute top-2.5 right-3 text-2xl font-black font-mono tabular-nums '+(sp.crashed?'text-rose-400':'text-amber-300')+'">'+sp.mult.toFixed(2)+'x</div>'+
+        '</div>'+
+        '<div class="text-[10px] text-zinc-300 text-center">Mientras sube la altura (<b>1.30x, 1.40x, 1.50x...</b>) se suma ganancia a tus <b>💎 '+casinoState.stake+'</b>. Si explota antes de retirar, pierdes.</div>';
+    }else if(casinoState.gameId==="icefield"){
+      const ice=casinoState.icefield;
+      let colsHtml="";
+      for(let c=0;c<4;c++){
+        const isCur=ice.active&&c===ice.col;
+        let rowsHtml="";
+        for(let r=0;r<3;r++){
+          const rev=ice.revealed.find(x=>x.col===c&&x.row===r);
+          const showTrap=(ice.lost||ice.won)&&ice.traps[c]===r;
+          let cls="h-12 rounded-xl border font-black text-lg flex items-center justify-center transition ";
+          let icon="🧊";
+          if(rev&&rev.trap){cls+="bg-rose-600/80 border-rose-300 text-white";icon="💦";}
+          else if(rev){cls+="bg-emerald-500/80 border-emerald-200 text-white";icon="🐾";}
+          else if(showTrap){cls+="bg-rose-950/80 border-rose-500/60 text-rose-300";icon="🕳️";}
+          else if(isCur){cls+="bg-sky-400/25 border-sky-300 text-white animate-pulse cursor-pointer active:scale-95";icon="🧊";}
+          else{cls+="bg-[#102242] border-sky-400/25 text-sky-200/70";icon="❄️";}
+          rowsHtml+='<button type="button" onclick="tapIceTile('+c+','+r+')" '+(isCur?'':'disabled')+' class="'+cls+'">'+icon+'</button>';
+        }
+        colsHtml+='<div class="space-y-1.5"><div class="text-center text-[9px] font-black '+(isCur?'text-amber-300':'text-zinc-400')+'">Paso '+(c+1)+'</div>'+rowsHtml+'</div>';
+      }
+      stage.innerHTML=
+        '<div class="flex items-center justify-between text-[11px] font-bold mb-1.5">'+
+          '<span class="text-sky-300">❄️ Cruza el Hielo (4 pasos)</span>'+
+          '<span class="text-amber-300 font-mono">Paso: '+ice.col+'/4</span>'+
+        '</div>'+
+        '<div class="grid grid-cols-4 gap-2">'+colsHtml+'</div>'+
+        '<div class="text-[10px] text-zinc-300 text-center mt-1.5">Avanza sobre bloques seguros; con <b>2 pasos</b> ya puedes retirar o llegar al paso 4 por <b>💎 '+getRacePayoutForBet(casinoState.stake)+'</b>.</div>';
+    }else if(casinoState.gameId==="plinko"){
+      const pl=casinoState.plinko;
+      let rowsHtml="";
+      for(let r=0;r<5;r++){
+        const count=r+2;
+        let pegs="";
+        for(let c=0;c<count;c++){
+          const hasBall=pl.dropping&&pl.ballRow===r&&pl.ballCol===c;
+          pegs+='<span class="w-4 h-4 rounded-full flex items-center justify-center">'+(hasBall?'<span class="w-3.5 h-3.5 rounded-full bg-amber-300 ring-2 ring-white shadow-lg"></span>':'<span class="w-2 h-2 rounded-full bg-sky-300/80"></span>')+'</span>';
+        }
+        rowsHtml+='<div class="flex items-center justify-center gap-3.5">'+pegs+'</div>';
+      }
+      const bucketsHtml=PLINKO_SLOTS.map((sl,idx)=>{
+        const hit=(pl.landedSlot===idx);
+        return '<div class="flex-1 py-1.5 rounded-lg text-center text-[10px] font-black border '+(hit?'bg-amber-400 text-zinc-950 border-white scale-105 shadow':(sl.win?'bg-emerald-600/80 border-emerald-300 text-white':'bg-zinc-900 border-white/15 text-zinc-400'))+'">'+sl.label+'</div>';
+      }).join("");
+      stage.innerHTML=
+        '<div class="flex items-center justify-between text-[11px] font-bold mb-1"><span class="text-emerald-300">🟡 Plinko Pirámide</span><span class="text-amber-300">Cae en 🏆 = Gana</span></div>'+
+        '<div class="py-2 space-y-2.5 bg-[#0a1630] rounded-xl border border-teal-400/25 px-2">'+rowsHtml+'</div>'+
+        '<div class="flex items-center gap-1 mt-2">'+bucketsHtml+'</div>';
+    }else if(casinoState.gameId==="minas"){
+      const mn=casinoState.minas;
+      const tiles=Array.from({length:9},(_,idx)=>{
+        const isOpen=mn.opened.includes(idx);
+        const isBomb=mn.bombs.includes(idx);
+        const revealEnd=(mn.lost||mn.won);
+        let cls="h-14 rounded-xl border text-2xl font-black flex items-center justify-center transition ";
+        let icon="❓";
+        if(isOpen&&isBomb){cls+="bg-rose-600 border-rose-300 text-white";icon="💣";}
+        else if(isOpen){cls+="bg-emerald-500/85 border-emerald-200 text-white";icon="💎";}
+        else if(revealEnd&&isBomb){cls+="bg-rose-950/90 border-rose-500/60";icon="💣";}
+        else if(mn.active){cls+="bg-[#14254c] hover:bg-[#1b3163] border-sky-400/40 cursor-pointer active:scale-95";icon="🟦";}
+        else{cls+="bg-[#101c3a] border-white/15 opacity-80";icon="🟦";}
+        return '<button type="button" onclick="tapMineTile('+idx+')" '+(mn.active&&!isOpen?'':'disabled')+' class="'+cls+'">'+icon+'</button>';
+      }).join("");
+      stage.innerHTML=
+        '<div class="flex items-center justify-between text-[11px] font-bold mb-1.5"><span class="text-cyan-300">💣 Minas VIP (6 💎 / 3 💣)</span><span class="text-amber-300 font-mono">Diamantes: '+mn.hits+'/3</span></div>'+
+        '<div class="grid grid-cols-3 gap-2">'+tiles+'</div>'+
+        '<div class="text-[10px] text-zinc-300 text-center mt-1.5">Encuentra <b>2 diamantes</b> para retirar o <b>3</b> para ganar directo <b>💎 '+getRacePayoutForBet(casinoState.stake)+'</b>.</div>';
+    }else if(casinoState.gameId==="hilo"){
+      const hi=casinoState.hilo;
+      const c1=hi.card;
+      const c2=hi.next;
+      const col1=(c1.s==="♥"||c1.s==="♦")?"text-rose-600":"text-slate-900";
+      const col2=c2&&((c2.s==="♥"||c2.s==="♦")?"text-rose-600":"text-slate-900");
+      stage.innerHTML=
+        '<div class="text-center text-[11px] font-bold text-amber-300 mb-2">🃏 ¿La siguiente carta será Mayor o Menor?</div>'+
+        '<div class="flex items-center justify-center gap-4 my-1">'+
+          '<div class="w-20 h-28 rounded-2xl bg-white border-2 border-amber-300 shadow-xl flex flex-col items-center justify-center '+col1+'"><span class="text-2xl font-black leading-none">'+c1.t+'</span><span class="text-2xl leading-none mt-1">'+c1.s+'</span></div>'+
+          '<span class="text-zinc-400 font-black text-lg">→</span>'+
+          (c2
+            ?'<div class="w-20 h-28 rounded-2xl bg-white border-2 border-emerald-400 shadow-xl flex flex-col items-center justify-center '+col2+'"><span class="text-2xl font-black leading-none">'+c2.t+'</span><span class="text-2xl leading-none mt-1">'+c2.s+'</span></div>'
+            :'<div class="w-20 h-28 rounded-2xl bg-gradient-to-br from-indigo-800 to-purple-900 border-2 border-sky-400/60 shadow-xl flex items-center justify-center text-2xl '+(hi.flipping?'animate-pulse':'')+'">🂠</div>')+
+        '</div>'+
+        '<div class="grid grid-cols-2 gap-2 mt-2">'+
+          '<button type="button" onclick="setHiloPick(\'high\')" class="py-2 rounded-xl text-xs font-black border '+(hi.pick==='high'?'bg-emerald-400 text-zinc-950 border-white shadow':'bg-[#111c38] text-emerald-200 border-emerald-400/35')+'">⬆️ Mayor o Igual</button>'+
+          '<button type="button" onclick="setHiloPick(\'low\')" class="py-2 rounded-xl text-xs font-black border '+(hi.pick==='low'?'bg-rose-400 text-zinc-950 border-white shadow':'bg-[#111c38] text-rose-200 border-rose-400/35')+'">⬇️ Menor o Igual</button>'+
+        '</div>';
+    }else if(casinoState.gameId==="wheel"){
+      const w=casinoState.wheel;
+      stage.innerHTML=
+        '<div class="flex items-center justify-between text-[11px] font-bold mb-1.5">'+
+          '<span class="text-amber-300">Elige color ganador:</span>'+
+          '<div class="flex gap-1.5">'+
+            '<button type="button" onclick="setWheelChoice(\'rojo\')" class="px-3 py-1 rounded-full text-[11px] font-black '+(w.choice==='rojo'?'bg-rose-600 text-white ring-2 ring-white':'bg-zinc-900 text-rose-300 border border-rose-500/40')+'">🔴 Rojo</button>'+
+            '<button type="button" onclick="setWheelChoice(\'oro\')" class="px-3 py-1 rounded-full text-[11px] font-black '+(w.choice==='oro'?'bg-amber-400 text-zinc-950 ring-2 ring-white':'bg-zinc-900 text-amber-300 border border-amber-500/40')+'">🟡 Dorado</button>'+
+          '</div>'+
+        '</div>'+
+        '<div class="relative mx-auto w-40 h-40 my-1 flex items-center justify-center">'+
+          '<div class="absolute -top-1.5 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[8px] border-r-[8px] border-t-[14px] border-l-transparent border-r-transparent border-t-white drop-shadow"></div>'+
+          '<svg id="casino-wheel-svg" viewBox="0 0 120 120" class="w-40 h-40 drop-shadow-2xl" style="transform:rotate('+w.angle+'deg);transition:transform 2.6s cubic-bezier(0.12,0.85,0.18,1)">'+
+            '<circle cx="60" cy="60" r="56" fill="#0f172a" stroke="#fbbf24" stroke-width="4"/>'+
+            '<path d="M60 60 L60 8 A52 52 0 0 1 96.7 23.2 Z" fill="#e11d48"/>'+
+            '<path d="M60 60 L96.7 23.2 A52 52 0 0 1 112 60 Z" fill="#f59e0b"/>'+
+            '<path d="M60 60 L112 60 A52 52 0 0 1 96.7 96.7 Z" fill="#e11d48"/>'+
+            '<path d="M60 60 L96.7 96.7 A52 52 0 0 1 60 112 Z" fill="#f59e0b"/>'+
+            '<path d="M60 60 L60 112 A52 52 0 0 1 23.2 96.7 Z" fill="#e11d48"/>'+
+            '<path d="M60 60 L23.2 96.7 A52 52 0 0 1 8 60 Z" fill="#f59e0b"/>'+
+            '<path d="M60 60 L8 60 A52 52 0 0 1 23.2 23.2 Z" fill="#e11d48"/>'+
+            '<path d="M60 60 L23.2 23.2 A52 52 0 0 1 60 8 Z" fill="#f59e0b"/>'+
+            '<circle cx="60" cy="60" r="14" fill="#1e1b4b" stroke="#fde047" stroke-width="3"/>'+
+            '<text x="60" y="64" text-anchor="middle" font-size="11" font-weight="900" fill="#fde047">VIP</text>'+
+          '</svg>'+
+        '</div>';
+    }else if(casinoState.gameId==="slots"){
+      const sl=casinoState.slots;
+      stage.innerHTML=
+        '<div class="text-center text-[11px] font-bold text-emerald-300">🎰 Alinea 3 iguales o 2× 7️⃣/💎 para ganar</div>'+
+        '<div class="my-3 bg-gradient-to-b from-amber-500/20 via-emerald-950/70 to-amber-500/20 border-2 border-amber-400/60 rounded-2xl p-3 grid grid-cols-3 gap-2 shadow-inner">'+
+          sl.reels.map((sym,i)=>
+            '<div id="slot-reel-'+i+'" class="h-24 rounded-xl bg-white text-4xl flex items-center justify-center shadow-inner border-2 border-amber-300 select-none '+(sl.spinning[i]?'animate-pulse scale-95':'')+'">'+sym+'</div>'
+          ).join("")+
+        '</div>'+
+        '<div class="flex items-center justify-center gap-3 text-[10px] text-zinc-300 font-bold"><span>7️⃣7️⃣7️⃣</span><span>·</span><span>💎💎💎</span><span>·</span><span>🔔🔔🔔</span><span>·</span><span>🍀🍀🍀</span></div>';
+    }else if(casinoState.gameId==="granjita"){
+      const gr=casinoState.granjita;
+      stage.innerHTML=
+        '<div class="flex items-center justify-between text-[11px] font-bold mb-1.5">'+
+          '<span class="text-lime-300">Elige hasta 4 animalitos ('+gr.selected.length+'/4):</span>'+
+          '<button type="button" onclick="randomGranjitaAnimals()" class="bg-lime-500/20 border border-lime-400/50 text-lime-200 px-2 py-0.5 rounded-lg text-[10px] font-black active:scale-95">🎲 Al azar</button>'+
+        '</div>'+
+        '<div class="grid grid-cols-4 gap-1.5">'+
+          GRANJITA_ANIMALS.map((a,idx)=>{
+            const isSel=gr.selected.includes(idx);
+            const isAct=(gr.activeIdx===idx);
+            const isWin=(gr.winnerIdx===idx);
+            return '<button type="button" onclick="toggleGranjitaAnimal('+idx+')" class="rounded-xl py-1.5 px-1 text-center transition border '+(isAct?'bg-amber-400 text-zinc-950 border-white scale-105 shadow-lg':(isWin?'bg-emerald-500 text-zinc-950 border-white ring-2 ring-amber-300':(isSel?'bg-emerald-900/85 border-emerald-400 text-white':'bg-[#111b36] border-white/10 text-zinc-300')))+'">'+
+              '<div class="text-xl leading-none">'+a.emoji+'</div>'+
+              '<div class="text-[9px] font-bold truncate mt-0.5">'+a.name+'</div>'+
+            '</button>';
+          }).join("")+
+        '</div>';
+    }else if(casinoState.gameId==="dice"){
+      const d=casinoState.dice;
+      const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[d.face]||[4];
+      stage.innerHTML=
+        '<div class="text-center text-[11px] font-bold text-sky-300">🎲 Elige Bajo (1–3) o Alto (4–6)</div>'+
+        '<div class="flex items-center justify-center my-2">'+
+          '<div id="casino-die-box" class="w-20 h-20 rounded-2xl bg-white border-4 border-sky-300 shadow-2xl p-2.5 grid grid-cols-3 grid-rows-3 gap-1 '+(d.rolling?'animate-spin':'')+'">'+
+            Array.from({length:9},(_,k)=>'<span class="rounded-full '+(pips.includes(k)?'bg-slate-900':'bg-transparent')+'"></span>').join("")+
+          '</div>'+
+        '</div>'+
+        '<div class="grid grid-cols-2 gap-2">'+
+          '<button type="button" onclick="setDicePick(\'low\')" class="py-2 rounded-xl text-xs font-black border '+(d.pick==='low'?'bg-sky-400 text-zinc-950 border-white shadow':'bg-[#111c38] text-sky-200 border-sky-400/35')+'">⬇️ Bajo (1, 2, 3)</button>'+
+          '<button type="button" onclick="setDicePick(\'high\')" class="py-2 rounded-xl text-xs font-black border '+(d.pick==='high'?'bg-amber-400 text-zinc-950 border-white shadow':'bg-[#111c38] text-amber-200 border-amber-400/35')+'">⬆️ Alto (4, 5, 6)</button>'+
+        '</div>';
+    }
+  }
+
+  const resBar=$("casino-result-bar");
+  if(resBar){
+    if(casinoState.result){
+      resBar.classList.remove("hidden");
+      resBar.className=casinoState.result.win
+        ?"rounded-xl px-3 py-2 text-center text-xs font-black bg-emerald-500/20 border border-emerald-400/50 text-emerald-200"
+        :"rounded-xl px-3 py-2 text-center text-xs font-black bg-rose-500/20 border border-rose-400/50 text-rose-200";
+      resBar.textContent=casinoState.result.text;
+    }else{
+      resBar.classList.add("hidden");
+    }
+  }
+
+  const btn=$("casino-play-btn");
+  if(btn){
+    const winAmt=getRacePayoutForBet(casinoState.stake);
+    if(crashMode&&casinoState.crash.flying){
+      const sp=casinoState.crash;
+      const curCashout=getCrashCashout(sp.bet||casinoState.stake,sp.mult);
+      btn.disabled=false;
+      btn.className="w-full h-11 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-400 text-zinc-950 font-black text-sm shadow-lg active:scale-95 flex items-center justify-center gap-2";
+      btn.innerHTML='<span>💰 RETIRAR · 💎 <span id="sp-cashout-val">'+curCashout.toLocaleString()+'</span></span>';
+    }else if(casinoState.gameId==="icefield"&&casinoState.icefield.active){
+      if(casinoState.icefield.col>=2){
+        btn.disabled=false;
+        btn.className="w-full h-11 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-400 text-zinc-950 font-black text-sm shadow-lg active:scale-95 flex items-center justify-center gap-2";
+        btn.innerHTML='<span>💰 RETIRAR PREMIO · +💎 '+casinoState.icefield.payout+'</span>';
+      }else{
+        btn.disabled=true;
+        btn.className="w-full h-11 rounded-2xl bg-sky-950 text-sky-200 font-black text-sm flex items-center justify-center gap-2 opacity-90";
+        btn.innerHTML='<span>❄️ Toca un bloque de hielo (Paso '+(casinoState.icefield.col+1)+'/4)</span>';
+      }
+    }else if(casinoState.gameId==="minas"&&casinoState.minas.active){
+      if(casinoState.minas.hits>=2){
+        btn.disabled=false;
+        btn.className="w-full h-11 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-400 text-zinc-950 font-black text-sm shadow-lg active:scale-95 flex items-center justify-center gap-2";
+        btn.innerHTML='<span>💰 RETIRAR PREMIO · +💎 '+casinoState.minas.payout+'</span>';
+      }else{
+        btn.disabled=true;
+        btn.className="w-full h-11 rounded-2xl bg-cyan-950 text-cyan-200 font-black text-sm flex items-center justify-center gap-2 opacity-90";
+        btn.innerHTML='<span>💎 Abre casillas ('+casinoState.minas.hits+'/2 para retirar)</span>';
+      }
+    }else if(casinoState.busy){
+      btn.disabled=true;
+      btn.className="w-full h-11 rounded-2xl bg-zinc-700 text-zinc-300 font-black text-sm flex items-center justify-center gap-2 opacity-80";
+      btn.innerHTML='<span>⏳ Jugando ronda...</span>';
+    }else{
+      btn.disabled=false;
+      btn.className="w-full h-11 rounded-2xl bg-gradient-to-r from-emerald-400 to-green-500 text-zinc-950 font-black text-sm shadow-lg active:scale-95 flex items-center justify-center gap-2";
+      btn.innerHTML=crashMode
+        ?'<span>🎮 Apostar 💎 '+casinoState.stake+' · × Altura</span>'
+        :'<span>🎮 Apostar 💎 '+casinoState.stake+' · Gana 💎 '+winAmt+'</span>';
+    }
+  }
+}
+
+async function ejecutarAccionJuegoCasino(){
+  const gInfo=CASINO_CATALOG.find(x=>x.id===casinoState.gameId)||CASINO_CATALOG[0];
+  if(isCrashGame(casinoState.gameId)&&casinoState.crash.flying){
+    const sp=casinoState.crash;
+    sp.flying=false;sp.cashed=true;
+    if(casinoState.rafId){cancelAnimationFrame(casinoState.rafId);casinoState.rafId=null;}
+    const wonAmt=getCrashCashout(sp.bet,sp.mult);
+    sp.payout=wonAmt;
+    await creditGamePrize(wonAmt,gInfo.name,casinoState.gameId+"_win");
+    const extra=Math.max(0,wonAmt-sp.bet);
+    casinoState.result={win:true,text:"✅ ¡Retiraste en "+sp.mult.toFixed(2)+"x! Total 💎 "+wonAmt.toLocaleString()+" (+"+extra+" ganancia)"};
+    renderCasinoGameUI();
+    return;
+  }
+  if(casinoState.gameId==="icefield"&&casinoState.icefield.active){
+    if(casinoState.icefield.col<2)return;
+    const ice=casinoState.icefield;
+    ice.active=false;ice.won=true;
+    await creditGamePrize(ice.payout,"ICEFIELD","icefield_win");
+    casinoState.result={win:true,text:"❄️ ¡Retiraste a salvo en paso "+ice.col+"! Ganaste +💎 "+ice.payout.toLocaleString()};
+    renderCasinoGameUI();
+    return;
+  }
+  if(casinoState.gameId==="minas"&&casinoState.minas.active){
+    if(casinoState.minas.hits<2)return;
+    const mn=casinoState.minas;
+    mn.active=false;mn.won=true;
+    await creditGamePrize(mn.payout,"Minas VIP","minas_win");
+    casinoState.result={win:true,text:"💎 ¡Retiraste con "+mn.hits+" diamantes! Ganaste +💎 "+mn.payout.toLocaleString()};
+    renderCasinoGameUI();
+    return;
+  }
+  if(casinoState.busy)return;
+
+  const stake=casinoState.stake;
+  const payout=getRacePayoutForBet(stake);
+  const ok=await debitGameWager(stake,gInfo.name,"casino_bet");
+  if(!ok)return;
+
+  casinoState.result=null;
+  if(isCrashGame(casinoState.gameId)){
+    const sp=casinoState.crash;
+    const isDino=casinoState.gameId==="dino";
+    const r=Math.random();
+    let crashAt=1.40;
+    if(r<0.14)crashAt=1.03+Math.random()*0.15;
+    else if(r<0.58)crashAt=1.19+Math.random()*0.66;
+    else if(r<0.86)crashAt=1.86+Math.random()*1.34;
+    else crashAt=3.21+Math.random()*4.29;
+    sp.crashAt=Number(crashAt.toFixed(2));
+    sp.mult=1.0;sp.bet=stake;sp.payout=stake;sp.flying=true;sp.canCashout=true;sp.crashed=false;sp.cashed=false;
+    sp.startTs=performance.now();
+    renderCasinoGameUI();
+    const step=(now)=>{
+      if(!sp.flying)return;
+      const elapsed=(now-sp.startTs)/1000;
+      const nextMult=Math.pow(Math.E,0.19*elapsed);
+      sp.mult=Number(Math.max(1.0,nextMult).toFixed(2));
+      const liveWin=getCrashCashout(sp.bet,sp.mult);
+      const extra=Math.max(0,liveWin-sp.bet);
+      const mEl=$("sp-mult-val");if(mEl)mEl.textContent=sp.mult.toFixed(2)+"x";
+      const lwEl=$("sp-live-win");if(lwEl)lwEl.textContent=liveWin.toLocaleString();
+      const leEl=$("sp-live-extra");if(leEl)leEl.textContent="(+"+extra+")";
+      const cbEl=$("sp-cashout-val");if(cbEl)cbEl.textContent=liveWin.toLocaleString();
+      const rEl=$("sp-rocket");
+      const pct=Math.min(100,Math.max(0,Math.log(Math.max(1,sp.mult))/Math.log(4.5)*100));
+      if(rEl)rEl.style.transform="translate("+Math.round((pct-50)*1.3)+"px,"+(isDino?0:Math.round(28-pct*0.58))+"px)";
+      if(sp.mult>=sp.crashAt){
+        sp.flying=false;sp.crashed=true;sp.canCashout=false;
+        casinoState.result={win:false,text:"💥 Explotó en "+sp.crashAt.toFixed(2)+"x · Perdiste tu apuesta de 💎 "+sp.bet.toLocaleString()+"."};
+        renderCasinoGameUI();
+        return;
+      }
+      casinoState.rafId=requestAnimationFrame(step);
+    };
+    casinoState.rafId=requestAnimationFrame(step);
+    return;
+  }
+
+  if(casinoState.gameId==="icefield"){
+    casinoState.icefield={
+      active:true,
+      col:0,
+      traps:[0,1,2,3].map(()=>Math.floor(Math.random()*3)),
+      revealed:[],
+      payout,
+      lost:false,
+      won:false
+    };
+    renderCasinoGameUI();
+    return;
+  }
+
+  if(casinoState.gameId==="minas"){
+    const bombPool=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-0.5).slice(0,3);
+    casinoState.minas={active:true,bombs:bombPool,opened:[],hits:0,payout,lost:false,won:false};
+    renderCasinoGameUI();
+    return;
+  }
+
+  casinoState.busy=true;
+  if(casinoState.gameId==="plinko"){
+    let curCol=Math.random()<0.5?0:1;
+    const pl=casinoState.plinko;
+    pl.dropping=true;pl.landedSlot=-1;pl.ballRow=0;pl.ballCol=curCol;
+    let r=0;
+    const dropStep=async()=>{
+      pl.ballRow=r;pl.ballCol=curCol;
+      renderCasinoGameUI();
+      if(r<4){
+        r++;
+        curCol=Math.max(0,Math.min(r+1,curCol+(Math.random()<0.5?0:1)));
+        casinoState.timeouts.push(setTimeout(dropStep,210));
+      }else{
+        const finalSlot=Math.max(0,Math.min(5,curCol));
+        casinoState.timeouts.push(setTimeout(async()=>{
+          pl.dropping=false;pl.ballRow=-1;pl.landedSlot=finalSlot;
+          casinoState.busy=false;
+          if(PLINKO_SLOTS[finalSlot].win){
+            await creditGamePrize(payout,"Plinko VIP","plinko_win");
+            casinoState.result={win:true,text:"🟡 ¡Cayó en casilla ganadora 🏆! +💎 "+payout.toLocaleString()};
+          }else{
+            casinoState.result={win:false,text:"🟡 Cayó en ×0 · Intenta otra vez."};
+          }
+          renderCasinoGameUI();
+        },220));
+      }
+    };
+    dropStep();
+    return;
+  }
+
+  if(casinoState.gameId==="hilo"){
+    const hi=casinoState.hilo;
+    hi.flipping=true;hi.next=null;
+    renderCasinoGameUI();
+    const tid=setTimeout(async()=>{
+      let nxt=randomHiloCard();
+      hi.flipping=false;hi.next=nxt;
+      casinoState.busy=false;
+      const won=(hi.pick==="high"&&nxt.v>=hi.card.v)||(hi.pick==="low"&&nxt.v<=hi.card.v);
+      if(won){
+        await creditGamePrize(payout,"Hi-Lo Cartas","hilo_win");
+        casinoState.result={win:true,text:"🃏 Salió "+nxt.t+nxt.s+" · ¡Ganaste +💎 "+payout.toLocaleString()+"!"};
+      }else{
+        casinoState.result={win:false,text:"🃏 Salió "+nxt.t+nxt.s+" · Suerte en la próxima."};
+      }
+      hi.card=nxt;
+      renderCasinoGameUI();
+    },600);
+    casinoState.timeouts.push(tid);
+    return;
+  }
+
+  if(casinoState.gameId==="wheel"){
+    const slice=Math.floor(Math.random()*8);
+    const landedColor=(slice%2===0)?"rojo":"oro";
+    const targetMod=360-(slice*45+22.5);
+    const curBase=casinoState.wheel.angle-(casinoState.wheel.angle%360);
+    const nextAngle=curBase+1440+targetMod;
+    renderCasinoGameUI();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      casinoState.wheel.angle=nextAngle;
+      const svg=$("casino-wheel-svg");
+      if(svg)svg.style.transform="rotate("+nextAngle+"deg)";
+    }));
+    const tid=setTimeout(async()=>{
+      casinoState.busy=false;
+      const won=(landedColor===casinoState.wheel.choice);
+      if(won){
+        await creditGamePrize(payout,"Ruleta Fortuna","wheel_win");
+        casinoState.result={win:true,text:"🎡 Cayó "+(landedColor==="rojo"?"🔴 Rojo":"🟡 Dorado")+" · ¡Ganaste +💎 "+payout.toLocaleString()+"!"};
+      }else{
+        casinoState.result={win:false,text:"🎡 Cayó "+(landedColor==="rojo"?"🔴 Rojo":"🟡 Dorado")+" · Suerte en la próxima."};
+      }
+      renderCasinoGameUI();
+    },2650);
+    casinoState.timeouts.push(tid);
+    return;
+  }
+
+  if(casinoState.gameId==="slots"){
+    casinoState.slots.spinning=[true,true,true];
+    const winRoll=Math.random()<0.40;
+    const winSym=SLOT_SYMBOLS[Math.floor(Math.random()*4)];
+    const finalReels=winRoll
+      ?[winSym,winSym,winSym]
+      :[SLOT_SYMBOLS[0],SLOT_SYMBOLS[4],SLOT_SYMBOLS[5]].sort(()=>Math.random()-0.5);
+    if(!winRoll&&finalReels[0]===finalReels[1]&&finalReels[1]===finalReels[2])finalReels[2]="🍋";
+    renderCasinoGameUI();
+    [0,1,2].forEach(idx=>{
+      const tid=setTimeout(async()=>{
+        casinoState.slots.spinning[idx]=false;
+        casinoState.slots.reels[idx]=finalReels[idx];
+        if(idx===2){
+          casinoState.busy=false;
+          if(winRoll){
+            await creditGamePrize(payout,"Money Stacks 777","slots_win");
+            casinoState.result={win:true,text:"🎰 "+finalReels.join(" ")+" · ¡Ganaste +💎 "+payout.toLocaleString()+"!"};
+          }else{
+            casinoState.result={win:false,text:"🎰 "+finalReels.join(" ")+" · Sigue intentando."};
+          }
+        }
+        renderCasinoGameUI();
+      },750+idx*450);
+      casinoState.timeouts.push(tid);
+    });
+    return;
+  }
+
+  if(casinoState.gameId==="granjita"){
+    const winner=Math.floor(Math.random()*12);
+    casinoState.granjita.winnerIdx=-1;
+    let stepIdx=0;
+    const totalSteps=16+winner;
+    const tickGranjita=async()=>{
+      casinoState.granjita.activeIdx=stepIdx%12;
+      renderCasinoGameUI();
+      if(stepIdx<totalSteps){
+        stepIdx++;
+        const delay=75+Math.round((stepIdx/totalSteps)*135);
+        casinoState.timeouts.push(setTimeout(tickGranjita,delay));
+      }else{
+        casinoState.busy=false;
+        casinoState.granjita.activeIdx=-1;
+        casinoState.granjita.winnerIdx=winner;
+        const winAnimal=GRANJITA_ANIMALS[winner];
+        const won=casinoState.granjita.selected.includes(winner);
+        if(won){
+          await creditGamePrize(payout,"La Granjita VIP","granjita_win");
+          casinoState.result={win:true,text:"🐾 Salió "+winAnimal.emoji+" "+winAnimal.name+" · ¡Ganaste +💎 "+payout.toLocaleString()+"!"};
+        }else{
+          casinoState.result={win:false,text:"🐾 Salió "+winAnimal.emoji+" "+winAnimal.name+" · Suerte en la próxima."};
+        }
+        renderCasinoGameUI();
+      }
+    };
+    tickGranjita();
+    return;
+  }
+
+  if(casinoState.gameId==="dice"){
+    casinoState.dice.rolling=true;
+    renderCasinoGameUI();
+    const tid=setTimeout(async()=>{
+      const face=1+Math.floor(Math.random()*6);
+      casinoState.dice.rolling=false;
+      casinoState.dice.face=face;
+      casinoState.busy=false;
+      const isHigh=(face>=4);
+      const won=(casinoState.dice.pick==="high"&&isHigh)||(casinoState.dice.pick==="low"&&!isHigh);
+      if(won){
+        await creditGamePrize(payout,"Dados Alto / Bajo","dice_win");
+        casinoState.result={win:true,text:"🎲 Salió "+face+" ("+(isHigh?"Alto":"Bajo")+") · ¡Ganaste +💎 "+payout.toLocaleString()+"!"};
+      }else{
+        casinoState.result={win:false,text:"🎲 Salió "+face+" ("+(isHigh?"Alto":"Bajo")+") · Intenta de nuevo."};
+      }
+      renderCasinoGameUI();
+    },950);
+    casinoState.timeouts.push(tid);
   }
 }
 
